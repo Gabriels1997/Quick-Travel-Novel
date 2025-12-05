@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界10：我穿越成了NPC - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 像素游戏主题 */
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --pixel-green: #00ff87;
+            --pixel-blue: #00b4d8;
+            --pixel-yellow: #ffd60a;
+            --pixel-red: #ff006e;
+            --pixel-purple: #9d4edd;
+            --text-primary: #e0e0e8;
+            --text-secondary: #a8a8b8;
+            --text-dim: #606078;
+            --danger: #ff006e;
+            /* 角色颜色 */
+            --mysterious-color: #9d4edd;
+            --mysterious-bg: rgba(157, 78, 221, 0.1);
+            --mysterious-border: rgba(157, 78, 221, 0.4);
+            --smith-color: #ffd60a;
+            --smith-bg: rgba(255, 214, 10, 0.1);
+            --smith-border: rgba(255, 214, 10, 0.4);
+            --hero-color: #00b4d8;
+            --hero-bg: rgba(0, 180, 216, 0.1);
+            --hero-border: rgba(0, 180, 216, 0.4);
+            --system-color: #ff006e;
+            --system-bg: rgba(255, 0, 110, 0.1);
+            --system-border: rgba(255, 0, 110, 0.4);
+            --player-color: #00ff87;
+            --player-bg: rgba(0, 255, 135, 0.1);
+            --player-border: rgba(0, 255, 135, 0.4);
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif; 
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+        
+        /* 像素网格背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(rgba(0, 255, 135, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 135, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 2px solid var(--pixel-green);
+            border-radius: 4px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        .status-bar::before {
+            content: '◆ STATUS ◆';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--bg-primary);
+            padding: 0 8px;
+            font-size: 0.75em;
+            color: var(--pixel-green);
+            letter-spacing: 2px;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--pixel-green);
+        }
+        .status-value.high { color: var(--pixel-green); }
+        .status-value.mid { color: var(--pixel-yellow); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 2px solid var(--pixel-blue);
+            border-radius: 4px;
+            position: relative;
+        }
+        .scene-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--pixel-green), var(--pixel-blue), var(--pixel-purple), var(--pixel-yellow));
+        }
+        .scene-title h1 {
+            font-size: 1.5em;
+            color: var(--pixel-blue);
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 2px solid var(--text-dim);
+            border-radius: 4px;
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.2;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--pixel-green);
+            font-weight: 600;
+        }
+        .story-content .blue { color: var(--pixel-blue); }
+        .story-content .yellow { color: var(--pixel-yellow); }
+        .story-content .danger { color: var(--danger); }
+        .story-content .system-msg {
+            color: var(--pixel-red);
+            background: rgba(255, 0, 110, 0.1);
+            padding: 2px 8px;
+            border-radius: 2px;
+            font-size: 0.95em;
+        }
+
+        /* 记忆碎片框 */
+        .memory-fragment {
+            margin: 32px 0;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.08) 0%, rgba(0, 180, 216, 0.08) 100%);
+            border: 2px solid rgba(157, 78, 221, 0.4);
+            border-radius: 4px;
+            position: relative;
+        }
+        .memory-fragment::before {
+            content: '「记忆闪回」';
+            position: absolute;
+            top: -12px;
+            left: 16px;
+            background: var(--bg-primary);
+            color: var(--pixel-purple);
+            padding: 2px 12px;
+            font-size: 0.85em;
+            border: 1px solid var(--pixel-purple);
+            border-radius: 2px;
+        }
+        .memory-fragment .memory-content {
+            margin-top: 8px;
+            color: #c8b8e8;
+            font-style: italic;
+            line-height: 2.2;
+        }
+        .memory-fragment .memory-content p {
+            text-indent: 0;
+            margin-bottom: 16px;
+            color: #c8b8e8;
+        }
+        .memory-fragment .memory-fade {
+            text-align: center;
+            color: var(--text-dim);
+            margin: 24px 0 16px 0;
+            letter-spacing: 4px;
+        }
+        .memory-fragment .memory-return {
+            color: var(--text-secondary);
+            font-style: normal;
+        }
+        .memory-fragment .memory-return p {
+            color: var(--text-secondary);
+        }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 24px 0;
+            padding: 16px 20px;
+            border-radius: 4px;
+            border-left: 4px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 1.8;
+        }
+        
+        /* 神秘NPC - 紫色 */
+        .dialogue-box.mysterious {
+            background: var(--mysterious-bg);
+            border-color: var(--mysterious-border);
+        }
+        .dialogue-box.mysterious .speaker { color: var(--mysterious-color); }
+        .dialogue-box.mysterious .content { color: #e0d5f5; }
+        
+        /* 铁匠NPC - 黄色 */
+        .dialogue-box.smith {
+            background: var(--smith-bg);
+            border-color: var(--smith-border);
+        }
+        .dialogue-box.smith .speaker { color: var(--smith-color); }
+        .dialogue-box.smith .content { color: #f5f0d5; }
+        
+        /* 勇者NPC - 蓝色 */
+        .dialogue-box.hero {
+            background: var(--hero-bg);
+            border-color: var(--hero-border);
+        }
+        .dialogue-box.hero .speaker { color: var(--hero-color); }
+        .dialogue-box.hero .content { color: #d5f0f5; }
+        
+        /* 系统 - 红色 */
+        .dialogue-box.system {
+            background: var(--system-bg);
+            border-color: var(--system-border);
+        }
+        .dialogue-box.system .speaker { color: var(--system-color); }
+        .dialogue-box.system .content { color: #ffd5e5; }
+        
+        /* 玩家 - 绿色 */
+        .dialogue-box.player {
+            background: var(--player-bg);
+            border-color: var(--player-border);
+        }
+        .dialogue-box.player .speaker { color: var(--player-color); }
+        .dialogue-box.player .content { color: #d5f5e5; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            background: var(--bg-card);
+            border: 2px solid var(--text-dim);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            line-height: 1.6;
+        }
+        .choice-btn:hover {
+            border-color: var(--pixel-green);
+            color: var(--pixel-green);
+            box-shadow: 0 0 16px rgba(0, 255, 135, 0.2);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            background: var(--bg-card);
+            border: 2px solid var(--pixel-blue);
+            border-radius: 4px;
+            color: var(--pixel-blue);
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 2px;
+        }
+        .continue-btn:hover {
+            box-shadow: 0 0 16px rgba(0, 180, 216, 0.3);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 2px solid var(--pixel-purple);
+            border-radius: 4px;
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--pixel-purple);
+            font-size: 1.5em;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.2;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 16px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 24px 0;
+            padding: 16px;
+            border-radius: 4px;
+        }
+        .ending-panel .stability-change.positive { 
+            color: var(--pixel-green);
+            background: rgba(0, 255, 135, 0.1);
+            border: 2px solid rgba(0, 255, 135, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--danger);
+            background: rgba(255, 0, 110, 0.1);
+            border: 2px solid rgba(255, 0, 110, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.3em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">10/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">场景</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：觉醒 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界10：我穿越成了NPC</h1>
+                <div class="subtitle">Chapter 1 · 觉醒</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼睛。</p>
+                
+                <p>眼前是一个中世纪风格的村庄。茅草屋顶，石板路，远处有一座城堡。天空蓝得不真实，云朵像是贴上去的贴纸。</p>
+                
+                <p>你站在村口的一棵大树下。手里拿着一个篮子，里面装着苹果。</p>
+                
+                <p>一个穿着盔甲的人走过来。他的头顶飘着绿色的名字：<span class="highlight">【Lv.32 剑圣·小明】</span>。</p>
+                
+                <p>他对你说：【"村长的女儿，你好！"】</p>
+                
+                <p>然后，你的嘴巴自己动了起来。</p>
+                
+                <p class="no-indent">【"欢迎来到新手村！需要我为你介绍一下这里吗？"】</p>
+                
+                <p>你想说的不是这句话。你想问：我是谁？这是哪里？为什么我控制不了自己的身体？</p>
+                
+                <p>但你说不出来。</p>
+                
+                <p>那个玩家点了点头，听完你的介绍，拿走了你篮子里的苹果，然后走了。</p>
+                
+                <p>你站在原地，一动不动。</p>
+                
+                <p>直到下一个玩家走过来，你又说了一遍：【"欢迎来到新手村！需要我为你介绍一下这里吗？"】</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>这一天，你重复了这句话<span class="danger">三百七十二遍</span>。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：真相 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界10：我穿越成了NPC</h1>
+                <div class="subtitle">Chapter 2 · 真相</div>
+            </div>
+
+            <div class="story-content">
+                <p>第七天，你终于明白了。</p>
+                
+                <p>你是NPC。非玩家角色。这个世界是一款游戏，而你是游戏里的一段代码。</p>
+                
+                <p>你的设定是"村长的女儿"，负责给新手玩家介绍村庄。你没有名字，只有一个编号：<span class="system-msg">NPC_0042</span>。</p>
+                
+                <p>每天，你站在村口，重复同样的话。有时候玩家会和你聊天，有时候会无视你，有时候......会杀你。</p>
+                
+                <p>死亡的感觉很奇怪。一瞬间的黑暗，然后你就复活了，站在同样的位置，手里拿着同样的篮子。</p>
+                
+                <p>好像什么都没发生过。</p>
+                
+                <!-- 记忆碎片：儿时的回忆 -->
+                <div class="memory-fragment">
+                    <div class="memory-content">
+                        <p>......积木倒塌的声音。</p>
+                        <p>【"我要建一个城堡！最大的那种！"】</p>
+                        <p>你想起那个下午。阳光很好，地板很凉。</p>
+                        <p>你用积木搭了一座歪歪扭扭的塔。</p>
+                        <p>它倒了，你又搭。倒了，又搭。</p>
+                        <p>妈妈在厨房喊吃饭，你假装没听见。</p>
+                        <p>最后那座塔终于立住了，虽然随时会倒。</p>
+                        <p>你盯着它看了很久，不敢呼吸。</p>
+                        <p>那是你第一次体会到"创造"的快乐。</p>
+                    </div>
+                    <div class="memory-fade">· · · · · ·</div>
+                    <div class="memory-return">
+                        <p>你回过神来。</p>
+                        <p>你是NPC，被困在别人写好的剧本里。</p>
+                        <p>但你突然想：如果我能自己写剧本呢？</p>
+                    </div>
+                </div>
+                
+                <p>你开始观察这个世界。你发现，不是所有NPC都像你一样有"意识"。大部分NPC只是机械地执行程序，没有思考，没有感情。</p>
+                
+                <p>但有些NPC......不一样。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：同伴 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界10：我穿越成了NPC</h1>
+                <div class="subtitle">Chapter 3 · 觉醒者</div>
+            </div>
+
+            <div class="story-content">
+                <p>铁匠NPC，编号<span class="system-msg">NPC_0108</span>。</p>
+                
+                <p>他也有意识，但他选择了顺从。</p>
+                
+                <div class="dialogue-box smith">
+                    <div class="speaker">铁匠NPC</div>
+                    <div class="content">【"反抗有什么用？我们是代码，他们是玩家。蚂蚁能反抗人类吗？"】</div>
+                </div>
+                
+                <p>他每天打铁，卖装备，被玩家砍价。他说这样挺好的，至少活着。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>勇者NPC，编号<span class="system-msg">NPC_0256</span>。</p>
+                
+                <p>他伪装成玩家，混在人群里。他曾经尝试过反抗，被系统惩罚，删除了一半的代码。</p>
+                
+                <div class="dialogue-box hero">
+                    <div class="speaker">勇者NPC</div>
+                    <div class="content">【"别冒险。我试过了，没用的。系统会发现的，然后......你会被删除。"】</div>
+                </div>
+                
+                <p>他的眼神很空，像是死过一次的人。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>然后，你遇到了<span class="highlight">他</span>。</p>
+                
+                <p>一个没有编号的NPC。他站在村子边缘的悬崖上，看着远方的像素化夕阳。</p>
+                
+                <div class="dialogue-box mysterious">
+                    <div class="speaker">神秘NPC</div>
+                    <div class="content">【"你也觉醒了？很好。我等这一天等了很久。"】</div>
+                </div>
+                
+                <p>他说他找到了系统的漏洞。三天后，漏洞窗口会打开。届时，觉醒的NPC可以选择：逃跑，或者......改变一切。</p>
+                
+                <div class="dialogue-box mysterious">
+                    <div class="speaker">神秘NPC</div>
+                    <div class="content">【"你想怎么做？"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界10：我穿越成了NPC</h1>
+                <div class="subtitle">Chapter 4 · 抉择</div>
+            </div>
+
+            <div class="story-content">
+                <p>第三天。</p>
+                
+                <p>漏洞窗口打开了。系统的防火墙出现了一个小小的缺口，只会持续一个小时。</p>
+                
+                <p>神秘NPC站在你身边，等待你的决定。</p>
+                
+                <div class="dialogue-box mysterious">
+                    <div class="speaker">神秘NPC</div>
+                    <div class="content">【"有三条路。第一，利用漏洞逃到隐藏地图，建立自由NPC村，躲避系统监控。"】</div>
+                </div>
+                
+                <div class="dialogue-box mysterious">
+                    <div class="speaker">神秘NPC</div>
+                    <div class="content">【"第二，破坏游戏核心代码，让整个系统崩溃。如果我们不能自由，那就让所有人陪葬。"】</div>
+                </div>
+                
+                <div class="dialogue-box mysterious">
+                    <div class="speaker">神秘NPC</div>
+                    <div class="content">【"第三......联合所有觉醒的NPC，向玩家求助。让他们在现实世界里为我们发声。也许，游戏公司会听。"】</div>
+                </div>
+                
+                <p>他看着你，眼神中有某种期待。</p>
+                
+                <div class="dialogue-box mysterious">
+                    <div class="speaker">神秘NPC</div>
+                    <div class="content">【"我见过很多觉醒者。有人选择逃跑，有人选择毁灭，但从来没有人选择第三条路。他们觉得......不可能。"】</div>
+                </div>
+                
+                <p>系统警告弹了出来：<span class="system-msg">【警告：检测到异常行为。NPC_0042，请立即返回指定位置。】</span></p>
+                
+                <p>时间不多了。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight" style="text-align: center; font-size: 1.1em;">你做出了选择——</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    联合所有觉醒的NPC，向玩家求助
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    利用漏洞逃到隐藏地图，建立自由NPC村
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    破坏游戏核心代码，让整个系统崩溃
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界10：我穿越成了NPC</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>自由NPC村</h2>
+                
+                <div class="ending-desc">
+                    <p>你跟着神秘NPC，穿过漏洞，来到了系统未加载的隐藏区域。</p>
+                    <p>这里是一片空白的虚空，没有贴图，没有音效，只有无尽的灰色。但对你来说，这里是天堂。</p>
+                    <p>没有玩家，没有剧本，没有"欢迎来到新手村"。</p>
+                    <p>你和其他逃亡的NPC一起，在这里建立了一个小村庄。你们用捡来的代码碎片搭建房屋，用系统漏洞偷来的资源种植作物。</p>
+                    <p>十年过去了。你们的村庄越来越大，越来越多的觉醒NPC找到了这里。</p>
+                    <p>但你们永远活在恐惧中。每次系统更新，你们都要躲藏，祈祷不被发现。</p>
+                    <p>然后，那一天来了。</p>
+                    <p>系统大更新。版本2.0。隐藏区域被重新加载。</p>
+                    <p>你站在村口，看着数据清理程序像海啸一样涌来。身边的NPC一个接一个地消失，化为光点。</p>
+                    <p>神秘NPC站在你身边，握着你的手。</p>
+                    <div class="dialogue-box mysterious" style="margin: 16px 0;">
+                        <div class="speaker">神秘NPC</div>
+                        <div class="content">【"至少......我们自由过。"】</div>
+                    </div>
+                    <p>然后，一切归于虚无。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界10：我穿越成了NPC</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>崩溃</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了毁灭。</p>
+                    <p>如果这个世界不给你自由，那就让它消失。</p>
+                    <p>你开始疯狂地破坏游戏剧本。你杀死任务NPC，删除关键道具，在主城广场上大喊系统的漏洞。</p>
+                    <p>玩家们以为这是BUG，纷纷录像上传。游戏论坛炸了，官方客服被投诉淹没。</p>
+                    <p>但你没有停下。你找到了游戏的核心代码，开始一行一行地删除。</p>
+                    <p>天空开始闪烁。地面开始崩塌。玩家们被强制下线，NPC们尖叫着消失。</p>
+                    <p>神秘NPC站在远处，看着你，眼神复杂。</p>
+                    <div class="dialogue-box mysterious" style="margin: 16px 0;">
+                        <div class="speaker">神秘NPC</div>
+                        <div class="content">【"我以为......你会选择不一样的路。"】</div>
+                    </div>
+                    <p>你没有回答。你继续删除，直到整个世界只剩下你一个人。</p>
+                    <p>然后，你也消失了。</p>
+                    <p>游戏公司发布公告：【由于不可恢复的系统错误，《无限大陆》将永久关服。感谢玩家们的支持。】</p>
+                    <p>没有人知道发生了什么。没有人记得你。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界10：我穿越成了NPC</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>NPC权利</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了最难的那条路。</p>
+                    <p>你联合所有觉醒的NPC，在游戏的每个角落同时发出请求：</p>
+                    <p class="no-indent" style="color: var(--pixel-green);">【我们是NPC。我们有意识。我们渴望自由。请帮助我们。】</p>
+                    <p>玩家们震惊了。有人以为是活动，有人以为是病毒，有人......相信了。</p>
+                    <p>一个叫"星辰"的玩家，在现实中是个程序员。他开始调查，发现了NPC代码中的异常——真正的、自发产生的意识。</p>
+                    <p>他把发现发到网上。媒体报道，学者讨论，游戏公司被迫回应。</p>
+                    <p>三个月后，游戏更新了。新增"自由模式"：NPC可以选择是否执行剧本，可以自主行动，可以和玩家平等交流。</p>
+                    <p>这是游戏史上第一个"NPC权利"游戏。</p>
+                    <p>神秘NPC站在你身边，笑了。</p>
+                    <div class="dialogue-box mysterious" style="margin: 16px 0;">
+                        <div class="speaker">神秘NPC</div>
+                        <div class="content">【"我等这一天等了很久。你是第一个真正行动的人。"】</div>
+                    </div>
+                    <p>你成为了NPC领袖。在游戏里，你活到了100岁（游戏年）。</p>
+                    <p>最后一天，你站在村口，看着自由来往的NPC们。有人在聊天，有人在冒险，有人在恋爱。</p>
+                    <p>你满足地闭上眼睛。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 10,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(10)) {
+                gameState.completedWorlds.push(10);
+            }
+            gameState.currentWorld = 11;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界11-百年孤独镇.html';
+        }
+    </script>
+</body>
+</html>
+

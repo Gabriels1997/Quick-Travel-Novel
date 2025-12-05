@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界17：记忆不可靠 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 精神病院/心理惊悚主题 */
+        :root {
+            --bg-primary: #0a0a0c;
+            --bg-secondary: #0f0f12;
+            --bg-card: rgba(255, 255, 255, 0.02);
+            --clinical-white: #e8e8ec;
+            --asylum-green: #7a9a7a;
+            --blood-stain: #6b3030;
+            --static: #3a3a4a;
+            --warning: #a06040;
+            --text-primary: #c8c8cc;
+            --text-secondary: #9898a0;
+            --text-dim: #585860;
+            /* 角色颜色 */
+            --doctor-color: #7a9a7a;
+            --doctor-bg: rgba(122, 154, 122, 0.08);
+            --doctor-border: rgba(122, 154, 122, 0.35);
+            --nurse-color: #a06040;
+            --nurse-bg: rgba(160, 96, 64, 0.08);
+            --nurse-border: rgba(160, 96, 64, 0.35);
+            --self-color: #6a6a7a;
+            --self-bg: rgba(106, 106, 122, 0.08);
+            --self-border: rgba(106, 106, 122, 0.35);
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif; 
+            background: var(--bg-primary);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 1.9;
+        }
+        
+        /* 静电噪点背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255, 255, 255, 0.01) 2px,
+                    rgba(255, 255, 255, 0.01) 4px
+                );
+            pointer-events: none;
+            z-index: 1;
+            animation: staticFlicker 0.1s infinite;
+        }
+        
+        @keyframes staticFlicker {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.5; }
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--static);
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--clinical-white);
+        }
+        .status-value.high { color: var(--asylum-green); }
+        .status-value.mid { color: var(--warning); }
+        .status-value.low { color: var(--blood-stain); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--static);
+            position: relative;
+        }
+        .scene-title::before {
+            content: '⌬';
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            padding: 0 16px;
+            color: var(--static);
+            font-size: 1.2em;
+        }
+        .scene-title h1 {
+            font-size: 1.4em;
+            color: var(--clinical-white);
+            margin-bottom: 8px;
+            font-weight: 400;
+            letter-spacing: 3px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+            font-family: "Consolas", monospace;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--static);
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.1;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--clinical-white);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1px 4px;
+        }
+        .story-content .glitch {
+            color: var(--blood-stain);
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+        .story-content .memory {
+            color: var(--warning);
+            font-style: italic;
+        }
+
+        /* 记忆片段样式 */
+        .memory-fragment {
+            margin: 28px 0;
+            padding: 20px 24px;
+            background: linear-gradient(135deg, rgba(106, 106, 122, 0.1) 0%, rgba(58, 58, 74, 0.05) 100%);
+            border-left: 3px solid var(--static);
+            font-style: italic;
+            color: var(--text-dim);
+            position: relative;
+        }
+        .memory-fragment::before {
+            content: '[ MEMORY FRAGMENT ]';
+            position: absolute;
+            top: -10px;
+            left: 16px;
+            font-size: 0.7em;
+            color: var(--static);
+            background: var(--bg-primary);
+            padding: 0 8px;
+            font-family: "Consolas", monospace;
+            letter-spacing: 2px;
+        }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 26px 0;
+            padding: 18px 22px;
+            border-left: 3px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            font-family: "Consolas", monospace;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 1.9;
+        }
+        
+        /* 医生 - 病态绿 */
+        .dialogue-box.doctor {
+            background: var(--doctor-bg);
+            border-color: var(--doctor-border);
+        }
+        .dialogue-box.doctor .speaker { color: var(--doctor-color); }
+        .dialogue-box.doctor .content { color: #d0e0d0; }
+        
+        /* 护士 - 警告橙 */
+        .dialogue-box.nurse {
+            background: var(--nurse-bg);
+            border-color: var(--nurse-border);
+        }
+        .dialogue-box.nurse .speaker { color: var(--nurse-color); }
+        .dialogue-box.nurse .content { color: #e0d0c0; }
+        
+        /* 自我 - 灰紫 */
+        .dialogue-box.self {
+            background: var(--self-bg);
+            border-color: var(--self-border);
+        }
+        .dialogue-box.self .speaker { color: var(--self-color); }
+        .dialogue-box.self .content { color: #d0d0d8; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 22px 26px;
+            margin-bottom: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--static);
+            color: var(--text-secondary);
+            font-size: 1.02em;
+            font-family: "Microsoft YaHei", sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.8;
+        }
+        .choice-btn:hover {
+            border-color: var(--clinical-white);
+            color: var(--clinical-white);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--static);
+            color: var(--clinical-white);
+            font-size: 1.05em;
+            font-family: "Microsoft YaHei", sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 3px;
+        }
+        .continue-btn:hover {
+            border-color: var(--clinical-white);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--clinical-white);
+            padding: 44px 36px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--clinical-white);
+            font-size: 1.4em;
+            margin-bottom: 28px;
+            letter-spacing: 4px;
+            font-weight: 400;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.1;
+            color: var(--text-secondary);
+            margin-bottom: 36px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 18px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 28px 0;
+            padding: 18px;
+            font-family: "Consolas", monospace;
+        }
+        .ending-panel .stability-change.positive { 
+            color: var(--asylum-green);
+            background: rgba(122, 154, 122, 0.1);
+            border: 1px solid rgba(122, 154, 122, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--blood-stain);
+            background: rgba(107, 48, 48, 0.1);
+            border: 1px solid rgba(107, 48, 48, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">WORLD</div>
+                <div class="status-value">17/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">STABILITY</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">SCENE</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：醒来 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界17：记忆不可靠</h1>
+                <div class="subtitle">SCENE_01 // 醒来</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼睛。</p>
+                
+                <p>白色。到处都是白色。白色的天花板，白色的墙壁，白色的床单。刺眼的日光灯嗡嗡作响，像是某种昆虫在你脑子里筑巢。</p>
+                
+                <p>你躺在一张病床上。手腕被皮带绑在床沿。</p>
+                
+                <p>你试图回忆自己是谁，为什么在这里。记忆像碎玻璃一样散落——<span class="memory">你是个侦探，你在追查一起连环凶杀案，你发现了凶手的身份，然后……</span></p>
+                
+                <p>然后你就在这里了。</p>
+                
+                <p>门开了。一个穿白大褂的中年男人走进来。他戴着金丝眼镜，头发灰白，表情温和得让人不安。</p>
+                
+                <div class="dialogue-box doctor">
+                    <div class="speaker">医生</div>
+                    <div class="content">【"你醒了。感觉怎么样？"】</div>
+                </div>
+                
+                <p>你想问他你在哪里，但喉咙干得发不出声音。</p>
+                
+                <div class="dialogue-box doctor">
+                    <div class="speaker">医生</div>
+                    <div class="content">【"你在松林精神康复中心。我是你的主治医生。你已经在这里住了三年了。"】</div>
+                </div>
+                
+                <p>三年？</p>
+                
+                <p>不可能。你清楚地记得，昨天你还在警局，还在看凶杀案的卷宗。</p>
+                
+                <div class="dialogue-box doctor">
+                    <div class="speaker">医生</div>
+                    <div class="content">【"你有严重的精神分裂症。你<span class="highlight">幻想</span>自己是个侦探，但实际上……你是那个凶手。你杀了三个人。"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：护士 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界17：记忆不可靠</h1>
+                <div class="subtitle">SCENE_02 // 另一个声音</div>
+            </div>
+
+            <div class="story-content">
+                <p>你不相信。你不可能是凶手。你记得那些受害者的脸，你记得你发誓要为他们伸张正义。</p>
+                
+                <p>但医生拿出一叠照片——犯罪现场的照片。上面有你的指纹。有你的血迹。有监控录像的截图，画面里的人穿着你的衣服，有着你的脸。</p>
+                
+                <div class="dialogue-box doctor">
+                    <div class="speaker">医生</div>
+                    <div class="content">【"我知道这很难接受。但承认现实，是康复的第一步。"】</div>
+                </div>
+                
+                <p>那天晚上，你躺在床上，盯着天花板，试图理清混乱的思绪。</p>
+                
+                <p>门悄悄打开了。一个年轻的护士走进来，她的眼神紧张而警觉。</p>
+                
+                <div class="dialogue-box nurse">
+                    <div class="speaker">护士</div>
+                    <div class="content">【"别相信他。"】</div>
+                </div>
+                
+                <p>你看着她。</p>
+                
+                <div class="dialogue-box nurse">
+                    <div class="speaker">护士</div>
+                    <div class="content">【"医生在撒谎。你不是凶手。<span class="highlight">他</span>才是。那些照片是伪造的。他把你关在这里，是因为你发现了真相，他要灭口。"】</div>
+                </div>
+                
+                <p>你的头开始疼。两种说法，截然相反。</p>
+                
+                <div class="dialogue-box nurse">
+                    <div class="speaker">护士</div>
+                    <div class="content">【"明天他会给你注射'治疗药物'。那东西会彻底抹掉你的记忆。你必须在那之前逃出去。"】</div>
+                </div>
+                
+                <p>她塞给你一把钥匙，然后消失在走廊里。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：碎片 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界17：记忆不可靠</h1>
+                <div class="subtitle">SCENE_03 // 碎片</div>
+            </div>
+
+            <div class="story-content">
+                <p>接下来几天，你开始调查。</p>
+                
+                <p>你偷偷溜进档案室，翻看自己的病历。病历上说你叫<span class="glitch">张明</span>——不，<span class="glitch">李伟</span>——不，<span class="glitch">王强</span>——名字每一页都不一样。病历封面的右下角盖着一个褪色的印章：<span style="color: #4a4a5a; font-size: 0.9em;">考瑟尔研究所</span>。</p>
+                
+                <p>你找到了其他病人。他们的说法也互相矛盾。</p>
+                
+                <p>有人说你是病人，有人说你是医生，有人说你根本不存在。</p>
+                
+                <p>你的记忆开始崩塌。你不再确定哪些是真实的，哪些是幻觉。</p>
+                
+                <div class="memory-fragment">
+                    你记得一个女人的脸。她在笑。她是谁？你的妻子？你的受害者？还是你自己？
+                </div>
+                
+                <p>第七天，医生把你叫进办公室。</p>
+                
+                <div class="dialogue-box doctor">
+                    <div class="speaker">医生</div>
+                    <div class="content">【"我知道护士和你说了什么。她也是病人，有严重的妄想症。她相信每个医生都是凶手。"】</div>
+                </div>
+                
+                <p>他推过来一份文件。上面有护士的病历——入院时间比你还早五年。诊断：偏执型精神分裂。</p>
+                
+                <div class="dialogue-box doctor">
+                    <div class="speaker">医生</div>
+                    <div class="content">【"你必须做出选择。相信我，接受治疗，慢慢康复。或者相信她，永远困在疯狂里。"】</div>
+                </div>
+                
+                <p>他的眼镜反射着日光灯的光，你看不清他的眼睛。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界17：记忆不可靠</h1>
+                <div class="subtitle">SCENE_04 // 选择</div>
+            </div>
+
+            <div class="story-content">
+                <p>那天晚上，你坐在床边，手里握着护士给你的钥匙。</p>
+                
+                <p>医生说你是凶手。护士说医生是凶手。你的记忆说你是侦探。</p>
+                
+                <p>三种版本，三种真相。</p>
+                
+                <p>或者，三种谎言。</p>
+                
+                <p>你开始重新审视所有的证据。照片可以伪造，病历可以篡改，证人可以收买。但有一样东西无法作假——<span class="highlight">物理痕迹</span>。</p>
+                
+                <p>如果你真的杀过人，你的手上应该有伤疤。如果你真的被关了三年，你的肌肉应该萎缩。如果护士真的是病人，她不可能有进入档案室的权限。</p>
+                
+                <p>你开始检查自己的身体，检查病房的结构，检查每一个细节。</p>
+                
+                <p>真相……似乎比任何一方说的都要复杂。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight" style="text-align: center; font-size: 1.05em;">你决定——</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    相信医生，接受治疗——也许承认自己是病人，才能结束这一切
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    相信护士，袭击医生——如果他真的是凶手，必须阻止他
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    不相信任何人，只相信客观证据——继续调查，找出真相
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界17：记忆不可靠</h1>
+                <div class="subtitle">ENDING</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>康复者</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择相信医生。</p>
+                    <p>第二天，你配合治疗，服下了那些药物。</p>
+                    <p>药物很有效。那些混乱的记忆开始消退，那些关于侦探、凶杀案、追查真相的幻觉，都慢慢变得模糊。</p>
+                    <p>你开始相信自己确实是个病人。你开始相信那些照片是真的。你开始相信自己杀了人。</p>
+                    <p>你认罪了。法庭判你无期徒刑，但因为精神疾病，你被送回这里继续治疗。</p>
+                    <p>你成为了一个模范病人。温顺，听话，从不惹麻烦。</p>
+                    <p>四十年后，你在病床上死去。</p>
+                    <p>临终时，你已经分不清什么是真什么是假。但至少，你不再痛苦了。</p>
+                    <p>你不再追问了。</p>
+                    <p>也许这就是"康复"。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界17：记忆不可靠</h1>
+                <div class="subtitle">ENDING</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>替罪羊</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择相信护士。</p>
+                    <p>那天晚上，你用钥匙打开手铐，潜入医生的办公室。</p>
+                    <p>他正在写什么东西。你从背后接近他，手里握着从厨房偷来的刀。</p>
+                    <p>你刺了下去。</p>
+                    <p>血溅在白色的墙上。医生倒下了，眼镜摔在地上，碎成两半。</p>
+                    <p>警报响起。保安冲进来。护士站在走廊尽头，脸上带着一种奇怪的微笑。</p>
+                    <p>那一刻你明白了——这是个陷阱。护士才是真正的凶手。她利用你，让你杀死了唯一知道真相的人。</p>
+                    <p>你想解释，但没有人会相信一个"精神病人"。</p>
+                    <p>保安开枪了。</p>
+                    <p>你倒在血泊中，看着护士的笑容，终于明白——在这个地方，没有人是无辜的。</p>
+                    <p>包括你。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界17：记忆不可靠</h1>
+                <div class="subtitle">ENDING</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>真相追寻者</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择不相信任何人。</p>
+                    <p>你开始系统地收集证据。你检查自己的身体——没有伤疤，没有肌肉萎缩。你检查病房——隔音太好，结构太复杂，不像普通的精神病院。</p>
+                    <p>你偷偷进入地下室，发现了真相。</p>
+                    <p>这不是精神病院。这是一个实验设施。医生、护士、其他病人——所有人都是实验对象。他们在测试一种记忆篡改技术，而你是唯一保持清醒的人。</p>
+                    <p>你找到了控制室。屏幕上显示着所有人的脑电波数据。医生的名字旁边写着"实验体A-07"。护士是"实验体A-12"。</p>
+                    <p>而你，是"实验体A-01"——第一个实验品，也是唯一一个产生抗体的人。</p>
+                    <div class="dialogue-box doctor" style="margin: 20px 0;">
+                        <div class="speaker">医生</div>
+                        <div class="content">【"你是第一个看穿的人。有趣。"】</div>
+                    </div>
+                    <p>你转身。医生站在门口，但他的眼神不再温和——而是充满了研究者的好奇。</p>
+                    <p>你没有犹豫。你按下了紧急广播按钮，向外界传送了所有数据。</p>
+                    <p>三个月后，实验被曝光，设施被关闭。你成为了记忆权利活动家，推动立法禁止此类实验。</p>
+                    <p>八十岁那年，你安详离世。墓碑上刻着一行字："真相永远值得追寻。"</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 17,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(17)) {
+                gameState.completedWorlds.push(17);
+            }
+            gameState.currentWorld = 18;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界18-荒野大镖客.html';
+        }
+    </script>
+</body>
+</html>
+

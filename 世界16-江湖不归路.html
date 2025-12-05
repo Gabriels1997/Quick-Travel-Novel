@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界16：江湖不归路 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 武侠水墨主题 */
+        :root {
+            --bg-primary: #121518;
+            --bg-secondary: #1a1e22;
+            --bg-card: rgba(255, 250, 245, 0.02);
+            --ink: #3a3a3a;
+            --blood-red: #8b2500;
+            --sword-silver: #a8b0b8;
+            --bamboo: #5a7a5a;
+            --gold: #c4a050;
+            --text-primary: #e0dcd5;
+            --text-secondary: #b8b4ad;
+            --text-dim: #686460;
+            --danger: #8b2500;
+            /* 角色颜色 */
+            --master-color: #c4a050;
+            --master-bg: rgba(196, 160, 80, 0.1);
+            --master-border: rgba(196, 160, 80, 0.4);
+            --demon-color: #8b2500;
+            --demon-bg: rgba(139, 37, 0, 0.1);
+            --demon-border: rgba(139, 37, 0, 0.4);
+            --hero-color: #5a7a5a;
+            --hero-bg: rgba(90, 122, 90, 0.1);
+            --hero-border: rgba(90, 122, 90, 0.4);
+        }
+        
+        body { 
+            font-family: "STKaiti", "KaiTi", "Microsoft YaHei", serif; 
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 2.1;
+        }
+        
+        /* 水墨背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(90, 122, 90, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(139, 37, 0, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--ink);
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--sword-silver);
+        }
+        .status-value.high { color: var(--bamboo); }
+        .status-value.mid { color: var(--gold); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--ink);
+            position: relative;
+        }
+        .scene-title::before {
+            content: '剑';
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            padding: 0 16px;
+            color: var(--sword-silver);
+            font-size: 1.2em;
+        }
+        .scene-title h1 {
+            font-size: 1.5em;
+            color: var(--sword-silver);
+            margin-bottom: 8px;
+            font-weight: 400;
+            letter-spacing: 4px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+            font-style: italic;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--ink);
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.3;
+            font-size: 1.08em;
+        }
+        .story-content p {
+            margin-bottom: 26px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--gold);
+        }
+        .story-content .red { color: var(--blood-red); }
+        .story-content .green { color: var(--bamboo); }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 26px 0;
+            padding: 18px 22px;
+            border-left: 3px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 2;
+        }
+        
+        /* 盟主 - 金色 */
+        .dialogue-box.master {
+            background: var(--master-bg);
+            border-color: var(--master-border);
+        }
+        .dialogue-box.master .speaker { color: var(--master-color); }
+        .dialogue-box.master .content { color: #f0e8d5; }
+        
+        /* 魔道 - 血红 */
+        .dialogue-box.demon {
+            background: var(--demon-bg);
+            border-color: var(--demon-border);
+        }
+        .dialogue-box.demon .speaker { color: var(--demon-color); }
+        .dialogue-box.demon .content { color: #e8d5d0; }
+        
+        /* 义士 - 竹绿 */
+        .dialogue-box.hero {
+            background: var(--hero-bg);
+            border-color: var(--hero-border);
+        }
+        .dialogue-box.hero .speaker { color: var(--hero-color); }
+        .dialogue-box.hero .content { color: #d5e0d5; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 22px 26px;
+            margin-bottom: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--ink);
+            color: var(--text-secondary);
+            font-size: 1.05em;
+            font-family: "STKaiti", "KaiTi", serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.8;
+        }
+        .choice-btn:hover {
+            border-color: var(--sword-silver);
+            color: var(--sword-silver);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--ink);
+            color: var(--sword-silver);
+            font-size: 1.1em;
+            font-family: "STKaiti", "KaiTi", serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 4px;
+        }
+        .continue-btn:hover {
+            border-color: var(--sword-silver);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--gold);
+            padding: 44px 36px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--gold);
+            font-size: 1.5em;
+            margin-bottom: 28px;
+            letter-spacing: 4px;
+            font-weight: 400;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.3;
+            color: var(--text-secondary);
+            margin-bottom: 36px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 20px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 28px 0;
+            padding: 18px;
+        }
+        .ending-panel .stability-change.positive { 
+            color: var(--bamboo);
+            background: rgba(90, 122, 90, 0.1);
+            border: 1px solid rgba(90, 122, 90, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--danger);
+            background: rgba(139, 37, 0, 0.1);
+            border: 1px solid rgba(139, 37, 0, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1.02em; }
+            .scene-title h1 { font-size: 1.3em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">16/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">场景</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：血仇 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界16：江湖不归路</h1>
+                <div class="subtitle">第一折 · 师仇</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼睛。</p>
+                
+                <p>月光如水，洒在破败的祠堂里。你跪在师父的灵位前，手中握着那柄断剑——师父的遗物，剑身上还残留着干涸的血迹。</p>
+                
+                <p>这是<span class="highlight">崇祯十七年</span>。大明将亡，清军南下，天下大乱。</p>
+                
+                <p>而你的师父，青萍剑派的掌门，三天前死在了<span class="red">武林盟主</span>的剑下。</p>
+                
+                <p>师父是你在这世上唯一的亲人。十二年前，他从死人堆里把你捡回来，教你剑法，教你做人，教你什么是侠义。</p>
+                
+                <p>他说：【"江湖险恶，但侠之大者，为国为民。"】</p>
+                
+                <p>现在他死了。死在正道盟主的剑下。没有人告诉你为什么。</p>
+                
+                <p>你只知道一件事——你要报仇。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>你开始调查。你潜入盟主府，偷取密函；你拜访师父的故交，打探消息；你甚至混入清军大营，寻找蛛丝马迹。</p>
+                
+                <p>真相，比你想象的更加复杂。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：真相 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界16：江湖不归路</h1>
+                <div class="subtitle">第二折 · 真相</div>
+            </div>
+
+            <div class="story-content">
+                <p>盟主<span class="highlight">萧远山</span>，正道领袖，武林第一人。</p>
+                
+                <p>但你发现，他暗中与清军有来往。他出卖了抗清义士的名单，导致数十位英雄被清军围杀。你的师父，就是因为发现了这件事，才被他灭口。</p>
+                
+                <p>你愤怒。你想冲进盟主府，当着天下英雄的面揭露他的罪行，然后一剑刺穿他的心脏。</p>
+                
+                <p>但你继续调查，发现了更多。</p>
+                
+                <p>清军曾经威胁萧远山：要么合作，要么屠尽武林。他选择了合作。他出卖了那些义士，换来了数千武林中人的性命。</p>
+                
+                <p>他是叛徒，也是救世主。他手上沾满鲜血，但那些血，救了更多的人。</p>
+                
+                <p>你不知道该恨他，还是该理解他。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>这时，两个人找到了你。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：选择 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界16：江湖不归路</h1>
+                <div class="subtitle">第三折 · 三方</div>
+            </div>
+
+            <div class="story-content">
+                <p>第一个是<span class="red">魔道门主</span>，血影教的教主，江湖人称"血手罗刹"。</p>
+                
+                <div class="dialogue-box demon">
+                    <div class="speaker">血手罗刹</div>
+                    <div class="content">【"萧远山那个伪君子，我早就看他不顺眼了。加入我们，一起杀了他，为你师父报仇。魔道正道，不过是名号，杀人偿命，才是天理。"】</div>
+                </div>
+                
+                <p>第二个是<span class="green">义士后人</span>，被萧远山出卖的那些英雄的遗孤，他们组成了一个秘密组织，誓要揭露真相。</p>
+                
+                <div class="dialogue-box hero">
+                    <div class="speaker">义士后人</div>
+                    <div class="content">【"我们不要报私仇，我们要让天下人知道真相。萧远山是叛徒，是汉奸，他不配做武林盟主。揭露他，让江湖公审他，这才是正道。"】</div>
+                </div>
+                
+                <p>你还没有做出选择，萧远山自己找上门来了。</p>
+                
+                <p>他站在月光下，一身白衣，背负长剑。他的眼神很复杂——有疲惫，有愧疚，还有某种......期待。</p>
+                
+                <div class="dialogue-box master">
+                    <div class="speaker">萧远山</div>
+                    <div class="content">【"你师父是我杀的。他发现了我的秘密，要公之于众。我不得不杀他。"】</div>
+                </div>
+                
+                <p>他看着你，声音很轻。</p>
+                
+                <div class="dialogue-box master">
+                    <div class="speaker">萧远山</div>
+                    <div class="content">【"你想杀我，我不拦你。但在那之前，我想让你知道——<span class="highlight">我做的一切，都是为了保住武林，保住抗清的火种。</span>清军势大，我们打不过。我只能......用这种方式。"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界16：江湖不归路</h1>
+                <div class="subtitle">第四折 · 抉择</div>
+            </div>
+
+            <div class="story-content">
+                <p>萧远山解下腰间长剑，递到你面前。</p>
+                
+                <div class="dialogue-box master">
+                    <div class="speaker">萧远山</div>
+                    <div class="content">【"杀了我吧。我早就该死了。但请你......保住武林，保住抗清的火种。这是我最后的请求。"】</div>
+                </div>
+                
+                <p>你看着他。这个杀死你师父的人，这个出卖义士的人，这个保住数千武林中人性命的人。</p>
+                
+                <p>你想起师父的话：【"侠之大者，为国为民。"】</p>
+                
+                <p>但什么是"为国为民"？是坚守道义，还是忍辱负重？是杀一人救万人，还是宁死不屈？</p>
+                
+                <p>血手罗刹在远处冷笑，等着你做出选择。义士后人在暗处注视，等着你揭露真相。</p>
+                
+                <p>而萧远山就站在你面前，把剑递给你，等着你的裁决。</p>
+                
+                <p>月光如水，剑光如霜。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight" style="text-align: center; font-size: 1.1em;">你握住了剑——</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    公开真相，但也说明萧远山的艰难，推动武林改革
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    加入魔道，借萧远山之名血洗正道
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    刺杀萧远山为师父报仇，但不揭露真相，保住武林团结
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界16：江湖不归路</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>孤剑</h2>
+                
+                <div class="ending-desc">
+                    <p>你接过剑，一剑刺入萧远山的心脏。</p>
+                    <p>他没有躲，甚至没有皱眉。他只是看着你，嘴角带着一丝......释然。</p>
+                    <div class="dialogue-box master" style="margin: 20px 0;">
+                        <div class="speaker">萧远山</div>
+                        <div class="content">【"......谢谢。"】</div>
+                    </div>
+                    <p>他倒下了。你站在月光下，手中的剑还在滴血。</p>
+                    <p>你没有揭露真相。你只是告诉江湖，萧远山与你有私仇，你为师父报了仇。没有人知道他出卖义士的事，没有人知道他保住武林的事。</p>
+                    <p>武林依然团结，抗清的火种依然在燃烧。但你成为了通缉犯，被正道追杀。</p>
+                    <p>你逃亡了十五年。从江南到塞北，从大漠到雪山。你的剑越来越快，你的心越来越冷。</p>
+                    <p>十五年后的一个雪夜，你被正道高手围困在一座荒山上。你已经老了，伤了，累了。</p>
+                    <p>你靠在一棵枯树上，看着漫天飞雪，想起师父，想起萧远山，想起那个月光如水的夜晚。</p>
+                    <p>你不后悔。你为师父报了仇，你保住了武林。</p>
+                    <p>这就够了。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界16：江湖不归路</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>血路</h2>
+                
+                <div class="ending-desc">
+                    <p>你转身，走向血手罗刹。</p>
+                    <p class="no-indent">【"我加入魔道。"】</p>
+                    <p>血手罗刹大笑，拍着你的肩膀。萧远山的眼神中闪过一丝......失望。</p>
+                    <p>接下来的日子，你跟着魔道，以萧远山为借口，血洗正道。你杀了萧远山，杀了他的弟子，杀了所有反抗的人。</p>
+                    <p>武林大乱。正道和魔道打成一团，血流成河。</p>
+                    <p>清军趁机南下，剿灭各派。那些曾经叱咤风云的门派，一个接一个地消亡。少林被焚，武当被毁，江湖传承，几近断绝。</p>
+                    <p>你成为了千古罪人。</p>
+                    <p>最后一战，你站在正魔两道的包围中。他们暂时放下仇恨，只为杀你一人。</p>
+                    <p>你看着漫天的刀光剑影，想起师父的话：【"侠之大者，为国为民。"】</p>
+                    <p>你笑了。你不是侠。你只是一个复仇的疯子。</p>
+                    <p>刀剑落下，你倒在血泊中。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界16：江湖不归路</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>最后的侠客</h2>
+                
+                <div class="ending-desc">
+                    <p>你放下剑。</p>
+                    <p class="no-indent">【"我不杀你。但我要让天下人知道真相——全部的真相。"】</p>
+                    <p>萧远山看着你，眼神中闪过一丝......欣慰。</p>
+                    <div class="dialogue-box master" style="margin: 20px 0;">
+                        <div class="speaker">萧远山</div>
+                        <div class="content">【"你比我想象的更聪明。江湖......交给你了。"】</div>
+                    </div>
+                    <p>你召集天下英雄，公开了萧远山的罪行——他出卖义士，他杀害你的师父。但你也说明了他的艰难——清军的威胁，武林的存亡，他不得不做出的选择。</p>
+                    <p>江湖震动。有人骂他是叛徒，有人说他是英雄，有人沉默不语。</p>
+                    <p>最后，萧远山拔剑自刎，以死谢罪。</p>
+                    <p>你继承了他的遗志，重建武林联盟，建立新的抗清组织。你不再用阴谋和妥协，而是用真正的侠义——团结武林，共抗外敌。</p>
+                    <p>二十年后，清军被逐，天下太平。</p>
+                    <p>你功成身退，隐居山林。七十岁那年，你在山间小屋安详离世。</p>
+                    <p>江湖传颂你的名字，称你为"最后的侠客"。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 16,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(16)) {
+                gameState.completedWorlds.push(16);
+            }
+            gameState.currentWorld = 17;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界17-记忆不可靠.html';
+        }
+    </script>
+</body>
+</html>
+

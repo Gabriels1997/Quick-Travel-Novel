@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界07：无法登出的游戏 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 虚拟数据流主题 */
+        :root {
+            --bg-primary: #0a0a12;
+            --bg-secondary: #12121f;
+            --bg-card: rgba(255, 255, 255, 0.02);
+            --cyan: #00d4ff;
+            --cyan-dim: #0099bb;
+            --neon-green: #00ff88;
+            --neon-red: #ff3366;
+            --gold: #ffd700;
+            --purple: #9966ff;
+            --text-primary: #e0e8f0;
+            --text-secondary: #a0b0c0;
+            --text-dim: #506070;
+            --danger: #ff3366;
+            /* 角色颜色 */
+            --designer-color: #9966ff;
+            --designer-bg: rgba(153, 102, 255, 0.1);
+            --designer-border: rgba(153, 102, 255, 0.4);
+            --radical-color: #ff3366;
+            --radical-bg: rgba(255, 51, 102, 0.1);
+            --radical-border: rgba(255, 51, 102, 0.4);
+            --conserve-color: #00ff88;
+            --conserve-bg: rgba(0, 255, 136, 0.1);
+            --conserve-border: rgba(0, 255, 136, 0.4);
+            --player-color: #00d4ff;
+            --player-bg: rgba(0, 212, 255, 0.1);
+            --player-border: rgba(0, 212, 255, 0.4);
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif; 
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+        
+        /* 数据流背景效果 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 212, 255, 0.03) 2px,
+                    rgba(0, 212, 255, 0.03) 4px
+                );
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--cyan-dim);
+            border-radius: 8px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .status-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--cyan) 0%, var(--purple) 50%, var(--cyan) 100%);
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--cyan);
+            font-family: 'Consolas', monospace;
+        }
+        .status-value.high { color: var(--neon-green); }
+        .status-value.mid { color: var(--gold); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--cyan-dim);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .scene-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cyan) 0%, var(--purple) 50%, var(--neon-green) 100%);
+        }
+        .scene-title h1 {
+            font-size: 1.6em;
+            color: var(--cyan);
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+            font-family: 'Consolas', monospace;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--cyan-dim);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.2;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--cyan);
+            font-weight: 600;
+        }
+        .story-content .neon { color: var(--neon-green); }
+        .story-content .danger { color: var(--danger); }
+        .story-content .system-msg {
+            color: var(--purple);
+            font-family: 'Consolas', monospace;
+            background: rgba(153, 102, 255, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 24px 0;
+            padding: 16px 20px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 1.8;
+        }
+        
+        /* 游戏设计师 - 紫色 */
+        .dialogue-box.designer {
+            background: var(--designer-bg);
+            border-color: var(--designer-border);
+        }
+        .dialogue-box.designer .speaker { color: var(--designer-color); }
+        .dialogue-box.designer .content { color: #e0d5f5; }
+        
+        /* 激进派 - 红色 */
+        .dialogue-box.radical {
+            background: var(--radical-bg);
+            border-color: var(--radical-border);
+        }
+        .dialogue-box.radical .speaker { color: var(--radical-color); }
+        .dialogue-box.radical .content { color: #ffd5e0; }
+        
+        /* 保守派 - 绿色 */
+        .dialogue-box.conserve {
+            background: var(--conserve-bg);
+            border-color: var(--conserve-border);
+        }
+        .dialogue-box.conserve .speaker { color: var(--conserve-color); }
+        .dialogue-box.conserve .content { color: #d5ffe8; }
+        
+        /* 普通玩家 - 青色 */
+        .dialogue-box.player {
+            background: var(--player-bg);
+            border-color: var(--player-border);
+        }
+        .dialogue-box.player .speaker { color: var(--player-color); }
+        .dialogue-box.player .content { color: #d5f5ff; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #12121f 0%, #0a0a12 100%);
+            border: 2px solid var(--cyan-dim);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.6;
+        }
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--cyan);
+            color: var(--cyan);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.2);
+        }
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            background: linear-gradient(135deg, #12121f 0%, #0a0a12 100%);
+            border: 2px solid var(--cyan-dim);
+            border-radius: 8px;
+            color: var(--cyan);
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--cyan);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.2);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 2px solid var(--cyan);
+            border-radius: 16px;
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--cyan);
+            font-size: 1.6em;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.2;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 16px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 24px 0;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+        }
+        .ending-panel .stability-change.positive { 
+            color: var(--neon-green);
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--danger);
+            background: rgba(255, 51, 102, 0.1);
+            border: 1px solid rgba(255, 51, 102, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.4em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">WORLD</div>
+                <div class="status-value">07/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">STABILITY</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">SCENE</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：被困 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界07：无法登出的游戏</h1>
+                <div class="subtitle">Scene 01 // SYSTEM_LOCKDOWN</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼睛。</p>
+                
+                <p>眼前是一片浮空的数据面板。<span class="system-msg">[WELCOME TO INFINITE TOWER]</span>——熟悉的登录界面，你已经看过无数次。</p>
+                
+                <p>这是一款全沉浸式VR游戏。一百层的无限塔，通关即可获得十亿奖金。你和一万名玩家一起，在公测首日涌入了这个虚拟世界。</p>
+                
+                <p>但今天，有些不对劲。</p>
+                
+                <p>你习惯性地呼出菜单，想要登出——</p>
+                
+                <p><span class="danger">登出按钮消失了。</span></p>
+                
+                <p>系统提示音响起，所有玩家被强制传送到第一层的中央广场。一万人挤在一起，议论纷纷，恐惧开始蔓延。</p>
+                
+                <p>天空中，一个巨大的全息投影出现了。</p>
+                
+                <p>一个男人的轮廓。看不清脸，声音却异常平静。</p>
+                
+                <div class="dialogue-box designer">
+                    <div class="speaker">游戏设计师</div>
+                    <div class="content">【"欢迎来到无限塔。从现在起，你们无法登出。游戏内死亡，现实中的身体也会死亡。"】</div>
+                </div>
+                
+                <p>广场上一片哗然。有人尖叫，有人哭泣，有人试图攻击全息投影。</p>
+                
+                <div class="dialogue-box designer">
+                    <div class="speaker">游戏设计师</div>
+                    <div class="content">【"唯一的出路是通关一百层。祝你们好运。"】</div>
+                </div>
+                
+                <p>投影消失了。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：攻略 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界07：无法登出的游戏</h1>
+                <div class="subtitle">Scene 02 // FLOOR_50</div>
+            </div>
+
+            <div class="story-content">
+                <p>两年过去了。</p>
+                
+                <p>一万人变成了六千人。有人死于BOSS战，有人死于玩家间的内斗，有人......选择从塔顶跳下去。</p>
+                
+                <p>你成为了攻略团队的战术师。不是最强的战士，但你擅长分析BOSS的行动模式，制定战术。靠着这个能力，你活到了现在。</p>
+                
+                <p>第五十层。</p>
+                
+                <p>这一层的BOSS是一只三头龙，攻击力是之前所有BOSS的总和。攻略团队已经尝试了十七次，每次都是全灭。</p>
+                
+                <p>就在所有人绝望的时候，系统更新了。</p>
+                
+                <p><span class="system-msg">[NEW FEATURE UNLOCKED: SACRIFICE MECHANISM]</span></p>
+                
+                <p>献祭机制：牺牲100名玩家的生命值，可以直接击败当前层BOSS。</p>
+                
+                <p>攻略团队炸开了锅。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：分裂 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界07：无法登出的游戏</h1>
+                <div class="subtitle">Scene 03 // DIVISION</div>
+            </div>
+
+            <div class="story-content">
+                <p>激进派领袖站了出来。一个叫"铁血"的男人，曾经是职业电竞选手，在游戏里杀过不少人。</p>
+                
+                <div class="dialogue-box radical">
+                    <div class="speaker">铁血</div>
+                    <div class="content">【"一百人换六千人的命，这笔账谁都会算。抽签，公平抽签，被抽中的人为大家牺牲。"】</div>
+                </div>
+                
+                <p>保守派领袖反驳。一个叫"白鸽"的女人，现实中是心理医生，在游戏里一直负责安抚玩家情绪。</p>
+                
+                <div class="dialogue-box conserve">
+                    <div class="speaker">白鸽</div>
+                    <div class="content">【"你怎么知道献祭的人会复活？这是那个疯子设计师的陷阱！他就是想看我们自相残杀！"】</div>
+                </div>
+                
+                <div class="dialogue-box radical">
+                    <div class="speaker">铁血</div>
+                    <div class="content">【"没有证据证明不会复活。但我们有证据证明，再这样下去，六千人都会死在这一层。"】</div>
+                </div>
+                
+                <p>投票结果：51%支持献祭，49%反对。</p>
+                
+                <p>极度分裂。</p>
+                
+                <p>所有人的目光转向你。作为战术师，你的意见一直被重视。这一次，你的选择将决定一切。</p>
+                
+                <p>就在这时，你注意到人群角落里站着一个人。</p>
+                
+                <p>他穿着普通的新手装备，却站在最危险的前排，表情平静得不像话。你们对视了一秒，他微微点头，像是在等待什么。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界07：无法登出的游戏</h1>
+                <div class="subtitle">Scene 04 // FINAL_CHOICE</div>
+            </div>
+
+            <div class="story-content">
+                <div class="dialogue-box radical">
+                    <div class="speaker">铁血</div>
+                    <div class="content">【"战术师，你怎么说？支持抽签，还是继续送死？"】</div>
+                </div>
+                
+                <div class="dialogue-box conserve">
+                    <div class="speaker">白鸽</div>
+                    <div class="content">【"求你了，不要让我们变成杀人犯。一定有别的办法。"】</div>
+                </div>
+                
+                <p>六千双眼睛盯着你。</p>
+                
+                <p>你想起过去两年里死去的人。有人死得壮烈，有人死得窝囊，有人死的时候还在喊着家人的名字。</p>
+                
+                <p>你看向那个穿着新手装备的人。他依然站在那里，嘴角似乎带着一丝笑意。</p>
+                
+                <p>不知道为什么，你觉得他在期待你的回答。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight" style="text-align: center; font-size: 1.1em;">六千条命，在你一念之间。</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    支持强制抽签，效率优先
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    拒绝献祭，提议用配合和策略挑战正常难度
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    同意献祭，但征集自愿者优先
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界07：无法登出的游戏</h1>
+                <div class="subtitle">ENDING // GUILT</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>愧疚者</h2>
+                
+                <div class="ending-desc">
+                    <p>你提议征集自愿者。</p>
+                    <p>出乎意料的是，有六十个人站了出来。他们说，与其等死，不如赌一把。</p>
+                    <p>剩下的四十个名额......是被威胁的弱势玩家。那些等级低、装备差、在团队里没有话语权的人。</p>
+                    <p>你闭上眼睛，启动了献祭机制。</p>
+                    <p>一百道光柱冲天而起，然后消散。BOSS倒下了。</p>
+                    <p>但那一百个人，再也没有出现在复活点。</p>
+                    <p>三年后，你们通关了。五千多人活着走出了游戏。</p>
+                    <p>但你活不下去了。</p>
+                    <p>每天晚上，你都会梦到那一百张脸。他们问你：为什么是我？</p>
+                    <p>十年后的一个深夜，你站在天台上。风很大，和游戏里的第五十层一样。</p>
+                    <p>你跳了下去。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界07：无法登出的游戏</h1>
+                <div class="subtitle">ENDING // COLLAPSE</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>崩溃</h2>
+                
+                <div class="ending-desc">
+                    <p>你支持了强制抽签。</p>
+                    <p>铁血立刻开始执行。一百个名字被随机抽出，系统播报的声音冰冷而机械。</p>
+                    <p>被抽中的人开始反抗。有人哭喊，有人逃跑，有人拔出武器。</p>
+                    <div class="dialogue-box player" style="margin: 16px 0;">
+                        <div class="speaker">被抽中的玩家</div>
+                        <div class="content">【"凭什么是我？！我不要死！我不要死！！"】</div>
+                    </div>
+                    <p>混乱开始了。支持派和反对派打成一团，技能乱飞，火光冲天。</p>
+                    <p>就在这时，第五十层的BOSS苏醒了。</p>
+                    <p>三头龙的怒吼震碎了玻璃穹顶。它冲入人群，开始屠杀。</p>
+                    <p>没有人能组织起有效的抵抗。所有人都在逃，都在尖叫，都在死。</p>
+                    <p>你被龙尾扫中，飞出几十米，撞在墙上。</p>
+                    <p>最后看到的画面，是那个穿着新手装备的人。他站在远处，摇了摇头。</p>
+                    <p>然后，一切归于黑暗。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界07：无法登出的游戏</h1>
+                <div class="subtitle">ENDING // LEGEND</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>传奇</h2>
+                
+                <div class="ending-desc">
+                    <p>你站了出来。</p>
+                    <p class="no-indent">【"我们不用献祭。我们用配合和策略，正面击败它。"】</p>
+                    <p>铁血冷笑。白鸽眼含热泪。六千人沉默。</p>
+                    <p>你开始讲解你的战术。三头龙的攻击模式，每个头的弱点，需要的配合时机。你讲了三个小时，直到嗓子沙哑。</p>
+                    <p>第十八次挑战，你们成功了。</p>
+                    <p>没有牺牲一个人。</p>
+                    <p>从那以后，你成为了攻略团队的核心。每一层，你都会制定战术，每一层，你都会站在最前面。</p>
+                    <p>三年后，你们站在了第一百层。</p>
+                    <p>BOSS不是怪物，而是那个游戏设计师。他站在王座上，看着你们，笑了。</p>
+                    <div class="dialogue-box designer" style="margin: 16px 0;">
+                        <div class="speaker">游戏设计师</div>
+                        <div class="content">【"恭喜通关。我一直在看着你们。"】</div>
+                    </div>
+                    <p>五千三百人活着走出了游戏。</p>
+                    <p>现实中，你们推动了VR伦理立法，禁止任何形式的强制性死亡游戏。</p>
+                    <p>你活到了八十岁。临终前，一万名曾经的玩家——包括那些早已离世的人的家属——为你送行。</p>
+                    <p>葬礼上，有人说看到一个陌生人站在人群最后。他微微点头，然后转身离开。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 7,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(7)) {
+                gameState.completedWorlds.push(7);
+            }
+            gameState.currentWorld = 8;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界08-凡人修仙传.html';
+        }
+    </script>
+</body>
+</html>
+

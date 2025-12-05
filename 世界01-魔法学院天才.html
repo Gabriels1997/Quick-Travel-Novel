@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界01：魔法学院天才 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 魔法紫金主题 */
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --gold: #D4AF37;
+            --gold-light: #E8C547;
+            --silver: #C0C0C0;
+            --brown: #8B7355;
+            --purple: #9b59b6;
+            --purple-light: #bb8fce;
+            --text-primary: #FFFFFF;
+            --text-secondary: #C0C0C0;
+            --text-dim: #7f8c8d;
+            --danger: #e74c3c;
+            /* 阵营颜色 */
+            --light-color: #f4d03f;
+            --light-bg: rgba(244, 208, 63, 0.1);
+            --light-border: rgba(244, 208, 63, 0.4);
+            --dark-color: #9b59b6;
+            --dark-bg: rgba(155, 89, 182, 0.1);
+            --dark-border: rgba(155, 89, 182, 0.4);
+            --neutral-color: #5dade2;
+            --neutral-bg: rgba(93, 173, 226, 0.1);
+            --neutral-border: rgba(93, 173, 226, 0.4);
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif; 
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 8px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--gold);
+        }
+        .status-value.high { color: #27ae60; }
+        .status-value.mid { color: var(--gold); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 12px;
+        }
+        .scene-title h1 {
+            font-size: 1.6em;
+            color: var(--gold);
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.2;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--gold);
+            font-weight: 600;
+        }
+        .story-content .magic {
+            color: var(--purple-light);
+        }
+        .story-content .danger { color: var(--danger); }
+
+        /* 对话框样式 - 带说话人和阵营颜色 */
+        .dialogue-box {
+            margin: 24px 0;
+            padding: 16px 20px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 1.8;
+        }
+        
+        /* 光明阵营 - 金黄色 */
+        .dialogue-box.light {
+            background: var(--light-bg);
+            border-color: var(--light-border);
+        }
+        .dialogue-box.light .speaker {
+            color: var(--light-color);
+        }
+        .dialogue-box.light .content {
+            color: #fef9e7;
+        }
+        
+        /* 黑暗阵营 - 紫色 */
+        .dialogue-box.dark {
+            background: var(--dark-bg);
+            border-color: var(--dark-border);
+        }
+        .dialogue-box.dark .speaker {
+            color: var(--dark-color);
+        }
+        .dialogue-box.dark .content {
+            color: #ebdef0;
+        }
+        
+        /* 中立/院长 - 蓝色 */
+        .dialogue-box.neutral {
+            background: var(--neutral-bg);
+            border-color: var(--neutral-border);
+        }
+        .dialogue-box.neutral .speaker {
+            color: var(--neutral-color);
+        }
+        .dialogue-box.neutral .content {
+            color: #d6eaf8;
+        }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border: 2px solid var(--brown);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.6;
+        }
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.2);
+        }
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border: 2px solid var(--brown);
+            border-radius: 8px;
+            color: var(--gold);
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--gold);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.2);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 2px solid var(--gold);
+            border-radius: 16px;
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--gold);
+            font-size: 1.6em;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.2;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 16px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 24px 0;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        .ending-panel .stability-change.positive { 
+            color: #27ae60;
+            background: rgba(39, 174, 96, 0.1);
+            border: 1px solid rgba(39, 174, 96, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--danger);
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.4em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">01/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">场景</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：觉醒 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界01：魔法学院天才</h1>
+                <div class="subtitle">Scene 1 · 觉醒仪式</div>
+            </div>
+
+            <div class="story-content">
+                <p>阿斯特拉魔法学院，觉醒大厅。</p>
+                
+                <p>这是每个新生入学的第一天必经的仪式——将手放在<span class="magic">命运水晶</span>上，测定魔法天赋的等级与属性。</p>
+                
+                <p>大多数人是D级或C级，偶尔出现B级就足以引起一阵骚动。A级天赋百年难遇，S级更是只存在于传说之中。</p>
+                
+                <p>而现在，命运水晶正在发出前所未有的光芒。</p>
+                
+                <p class="highlight no-indent" style="text-align: center; font-size: 1.2em; margin: 40px 0;">SSS级。禁忌魔法。</p>
+                
+                <p>大厅里一片死寂。</p>
+                
+                <p>所有人都在看着站在水晶前的那个人——那个突然出现在仪式上、没有任何入学记录、却触发了史上最强天赋觉醒的陌生人。</p>
+                
+                <p>那个人，就是现在的你。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>白发苍苍的老院长缓步走来，他的眼神深邃而锐利，仿佛能看穿一切。</p>
+                
+                <div class="dialogue-box neutral">
+                    <div class="speaker">老院长</div>
+                    <div class="content">【"禁忌魔法的觉醒者......五百年了，学院终于又迎来了一位。"】</div>
+                </div>
+                
+                <p>他在你面前停下，上下打量了一番。</p>
+                
+                <div class="dialogue-box neutral">
+                    <div class="speaker">老院长</div>
+                    <div class="content">【"有趣。非常有趣。"】</div>
+                </div>
+                
+                <p>他的嘴角微微上扬，像是在期待什么。</p>
+                
+                <div class="dialogue-box neutral">
+                    <div class="speaker">老院长</div>
+                    <div class="content">【"孩子，记住——<span class="highlight">力量本身无善恶，重要的是握住它的手。</span>"】</div>
+                </div>
+                
+                <p>话音刚落，大厅两侧的门同时被推开。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：两派对峙 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界01：魔法学院天才</h1>
+                <div class="subtitle">Scene 2 · 光与暗</div>
+            </div>
+
+            <div class="story-content">
+                <p>从左侧走来的是一位金发碧眼的女性，身穿白色长袍，周身环绕着淡淡的圣光。她的气质高贵而温和，像是童话中的圣女。</p>
+                
+                <div class="dialogue-box light">
+                    <div class="speaker">艾莉娅导师</div>
+                    <div class="content">【"禁忌魔法虽然危险，但只要心存正道，就能将它化为守护的力量。孩子，加入我们吧，我会亲自指导你。"】</div>
+                </div>
+                
+                <p>从右侧走来的是一位黑发红眸的男人，身穿深紫色长袍，周身萦绕着若有若无的黑雾。他的嘴角挂着玩味的笑容。</p>
+                
+                <div class="dialogue-box dark">
+                    <div class="speaker">达克斯导师</div>
+                    <div class="content">【"别听她的。禁忌魔法本就属于黑暗，顺应天性才能发挥最强的力量。她那套虚伪的说辞，只会束缚你的才能。"】</div>
+                </div>
+                
+                <p>两人的目光在空中交汇，火花四溅。</p>
+                
+                <p>这所学院分为两大派系，对立已有数百年。每一个新生都必须选择加入其中一方，而你——作为五百年来唯一的禁忌魔法觉醒者——显然成了双方争夺的焦点。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>老院长站在一旁，没有说话。</p>
+                
+                <p>他只是看着你，眼中带着一丝期待，仿佛在等待你的回答。</p>
+                
+                <div class="dialogue-box light">
+                    <div class="speaker">艾莉娅导师</div>
+                    <div class="content">【"选择光明，就是选择正义与守护。"】</div>
+                </div>
+                
+                <div class="dialogue-box dark">
+                    <div class="speaker">达克斯导师</div>
+                    <div class="content">【"选择黑暗，就是选择自由与力量。"】</div>
+                </div>
+                
+                <p>两种截然不同的道路，摆在面前。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：学院祭典 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界01：魔法学院天才</h1>
+                <div class="subtitle">Scene 3 · 祭典之夜</div>
+            </div>
+
+            <div class="story-content">
+                <p>三个月后，学院祭典。</p>
+                
+                <p>这是每年最盛大的活动，也是两派矛盾最容易激化的时刻。今年尤其紧张——因为你的存在。</p>
+                
+                <p>作为禁忌魔法的觉醒者，这三个月来你一直保持中立，没有加入任何一派。这让双方都感到不安。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>祭典进行到一半，意外发生了。</p>
+                
+                <p>一名激进的学生对对立派系发动了袭击，圣光与黑雾在广场中央碰撞，引发了连锁反应。</p>
+                
+                <p>两派学生纷纷加入战斗，场面瞬间失控。</p>
+                
+                <div class="dialogue-box light">
+                    <div class="speaker">艾莉娅导师</div>
+                    <div class="content">【"够了！都给我住手！"】</div>
+                </div>
+                
+                <div class="dialogue-box dark">
+                    <div class="speaker">达克斯导师</div>
+                    <div class="content">【"是你们先挑衅的！"】</div>
+                </div>
+                
+                <p>两位导师也加入了对峙，魔力的波动让整个广场都在颤抖。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>老院长依然站在高台上，没有出手制止。</p>
+                
+                <p>他只是看着你。</p>
+                
+                <p>所有人的目光都汇聚过来——一方希望你站在他们这边，另一方也是。</p>
+                
+                <p>这一刻，你的选择将决定这场冲突的走向，甚至可能改变整个学院的未来。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界01：魔法学院天才</h1>
+                <div class="subtitle">Scene 4 · 抉择时刻</div>
+            </div>
+
+            <div class="story-content">
+                <p>魔力在你体内涌动，禁忌魔法的力量蠢蠢欲动。</p>
+                
+                <p>圣光与黑雾在广场上空交织。只要你愿意，随时可以介入这场战斗，用压倒性的力量终结一切。</p>
+                
+                <p>但问题是——以什么方式终结？</p>
+                
+                <p class="center">· · ·</p>
+                
+                <div class="dialogue-box light">
+                    <div class="speaker">艾莉娅导师</div>
+                    <div class="content">【"帮助我们！用你的力量制裁他们的暴行！"】</div>
+                </div>
+                
+                <div class="dialogue-box dark">
+                    <div class="speaker">达克斯导师</div>
+                    <div class="content">【"加入我们！让那些伪善者见识真正的力量！"】</div>
+                </div>
+                
+                <p>老院长的声音在脑海中响起，平静而深远：</p>
+                
+                <div class="dialogue-box neutral">
+                    <div class="speaker">老院长</div>
+                    <div class="content">【"力量本身无善恶。重要的是，你选择用它做什么。"】</div>
+                </div>
+                
+                <p>三条道路，摆在面前。</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    选择其中一方，加入他们的阵营
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    两边都不加入，让他们自己解决
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    走到广场中央，展示第三种可能——光与暗的融合
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界01：魔法学院天才</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>光明守护者</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了其中一方。</p>
+                    <p>禁忌魔法在他们的引导下，化为守护的力量。你成为了学院最强的战士，用一生守护着所选阵营的荣耀。</p>
+                    <p>对立从未消失，但至少，这一方获得了暂时的和平。</p>
+                    <p>你活到了120岁，在学生们的敬仰中安详离世。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界01：魔法学院天才</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>孤独的中立者</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了中立。</p>
+                    <p>不加入任何一方，独自修炼禁忌魔法。两派都心存忌惮，却也无人敢招惹你。</p>
+                    <p>你成为了学院的传说——那个最强却最孤独的魔法师。</p>
+                    <p>35岁那年，在一次禁忌魔法的修炼中，力量失控，你被卷入虚空裂隙。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界01：魔法学院天才</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>融合贤者</h2>
+                
+                <div class="ending-desc">
+                    <p>你走到广场中央，释放出禁忌魔法的全部力量。</p>
+                    <p>但不是攻击，而是——<span class="highlight">融合</span>。</p>
+                    <p>圣光与黑雾在你的魔法中交织、共鸣，化为一种全新的力量。光与暗不再对立，而是相互补完。</p>
+                    <p>所有人都愣住了。</p>
+                    <p>老院长第一个鼓起掌来。</p>
+                    
+                    <div class="dialogue-box neutral" style="margin-top: 16px;">
+                        <div class="speaker">老院长</div>
+                        <div class="content">【"中庸之道，方为上道。这孩子明白这个道理，日后必成大器。"】</div>
+                    </div>
+                    
+                    <p style="margin-top: 16px;">你用数十年时间改革学院，建立中立学派，终结了数百年的对立。120岁时，你在学生们的祝福中安详离世。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 1,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(1)) {
+                gameState.completedWorlds.push(1);
+            }
+            gameState.currentWorld = 2;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界02-末日生存游戏.html';
+        }
+    </script>
+</body>
+</html>

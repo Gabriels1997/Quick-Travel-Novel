@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界08：凡人修仙传 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 仙侠水墨主题 */
+        :root {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a2129;
+            --bg-card: rgba(255, 255, 255, 0.02);
+            --jade: #7ec8a3;
+            --jade-dim: #5a9a78;
+            --gold: #d4a856;
+            --blood: #c45c5c;
+            --ink: #4a5568;
+            --cloud: #e8e4df;
+            --text-primary: #e8e4df;
+            --text-secondary: #b8b4af;
+            --text-dim: #6a665f;
+            --danger: #c45c5c;
+            /* 角色颜色 */
+            --master-color: #9370db;
+            --master-bg: rgba(147, 112, 219, 0.1);
+            --master-border: rgba(147, 112, 219, 0.4);
+            --li-color: #7ec8a3;
+            --li-bg: rgba(126, 200, 163, 0.1);
+            --li-border: rgba(126, 200, 163, 0.4);
+            --elder-color: #d4a856;
+            --elder-bg: rgba(212, 168, 86, 0.1);
+            --elder-border: rgba(212, 168, 86, 0.4);
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", "STKaiti", serif; 
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+        
+        /* 云雾背景效果 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(126, 200, 163, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(147, 112, 219, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--ink);
+            border-radius: 8px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        .status-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--jade) 0%, var(--gold) 50%, var(--jade) 100%);
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--jade);
+        }
+        .status-value.high { color: var(--jade); }
+        .status-value.mid { color: var(--gold); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--ink);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .scene-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--jade), var(--gold), var(--jade), transparent);
+        }
+        .scene-title h1 {
+            font-size: 1.6em;
+            color: var(--jade);
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 4px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+            letter-spacing: 2px;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--ink);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.2;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--jade);
+            font-weight: 600;
+        }
+        .story-content .gold { color: var(--gold); }
+        .story-content .danger { color: var(--danger); }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 24px 0;
+            padding: 16px 20px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 1.8;
+        }
+        
+        /* 师尊 - 紫色 */
+        .dialogue-box.master {
+            background: var(--master-bg);
+            border-color: var(--master-border);
+        }
+        .dialogue-box.master .speaker { color: var(--master-color); }
+        .dialogue-box.master .content { color: #e0d5f0; }
+        
+        /* 李师兄 - 玉绿色 */
+        .dialogue-box.li {
+            background: var(--li-bg);
+            border-color: var(--li-border);
+        }
+        .dialogue-box.li .speaker { color: var(--li-color); }
+        .dialogue-box.li .content { color: #d5f0e0; }
+        
+        /* 长老 - 金色 */
+        .dialogue-box.elder {
+            background: var(--elder-bg);
+            border-color: var(--elder-border);
+        }
+        .dialogue-box.elder .speaker { color: var(--elder-color); }
+        .dialogue-box.elder .content { color: #f0e8d5; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #1a2129 0%, #0f1419 100%);
+            border: 2px solid var(--ink);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.6;
+        }
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--jade);
+            color: var(--jade);
+            box-shadow: 0 6px 20px rgba(126, 200, 163, 0.15);
+        }
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            background: linear-gradient(135deg, #1a2129 0%, #0f1419 100%);
+            border: 2px solid var(--ink);
+            border-radius: 8px;
+            color: var(--jade);
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 4px;
+        }
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--jade);
+            box-shadow: 0 6px 20px rgba(126, 200, 163, 0.15);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 2px solid var(--jade);
+            border-radius: 16px;
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--jade);
+            font-size: 1.6em;
+            margin-bottom: 24px;
+            letter-spacing: 4px;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.2;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 16px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 24px 0;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        .ending-panel .stability-change.positive { 
+            color: var(--jade);
+            background: rgba(126, 200, 163, 0.1);
+            border: 1px solid rgba(126, 200, 163, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--danger);
+            background: rgba(196, 92, 92, 0.1);
+            border: 1px solid rgba(196, 92, 92, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.4em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">08/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">场景</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：废灵根 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界08：凡人修仙传</h1>
+                <div class="subtitle">第一折 · 废灵根</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼睛。</p>
+                
+                <p>云海翻涌，仙鹤长鸣。你站在一座悬浮于云端的山峰上，四周是连绵不绝的宫殿楼阁，灵气如丝如缕，缠绕在每一寸空气中。</p>
+                
+                <p>这是<span class="highlight">青云宗</span>，修真界十大宗门之一。</p>
+                
+                <p>而你，是青云宗的外门弟子。入门已有五十年，至今仍是炼气期。</p>
+                
+                <p>原因很简单——你是<span class="danger">废灵根</span>。</p>
+                
+                <p>五行灵根俱全，看似圆满，实则每一系都弱得可怜。别人一年能修炼的进度，你需要十年。别人百年筑基，你百年......还在炼气。</p>
+                
+                <p>同期入门的师兄弟，早已金丹、元婴，甚至有人开始准备渡劫飞升。而你，还在为突破筑基苦苦挣扎。</p>
+                
+                <p>今夜，你照例在练功房打坐。灵气缓慢地流入经脉，像是沙漏里的细沙，一粒一粒，慢得让人绝望。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>门外传来急促的脚步声。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：血炼大法 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界08：凡人修仙传</h1>
+                <div class="subtitle">第二折 · 血炼大法</div>
+            </div>
+
+            <div class="story-content">
+                <p>是李师兄。</p>
+                
+                <p>他跌跌撞撞地冲进来，脸色惨白，嘴角溢血。你认得他——同是废灵根，入门比你早三十年，是你在宗门里为数不多的朋友。</p>
+                
+                <p>三个月前，他说找到了一条捷径，可以快速提升修为。你劝他不要冒险，他只是笑笑，说不试试怎么知道。</p>
+                
+                <p>现在，他倒在你面前，浑身经脉寸断，气息奄奄。</p>
+                
+                <div class="dialogue-box li">
+                    <div class="speaker">李师兄</div>
+                    <div class="content">【"师弟......我走火入魔了......活不过今晚。"】</div>
+                </div>
+                
+                <p>他颤抖着从怀里掏出一本泛黄的古籍，递给你。</p>
+                
+                <div class="dialogue-box li">
+                    <div class="speaker">李师兄</div>
+                    <div class="content">【"这是我从师尊密室里偷出来的......<span class="danger">血炼大法</span>。吸收他人修为，可以快速提升......我已经没救了，但我的修为......可以给你。"】</div>
+                </div>
+                
+                <p>他的手紧紧抓着你的衣袖，眼神中满是恳求。</p>
+                
+                <div class="dialogue-box li">
+                    <div class="speaker">李师兄</div>
+                    <div class="content">【"与其让修为消散......不如成全你......求你......让我的死......有点意义......"】</div>
+                </div>
+                
+                <p>话音未落，他的身体开始发光。那是修为即将消散的征兆。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：师尊 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界08：凡人修仙传</h1>
+                <div class="subtitle">第三折 · 师尊</div>
+            </div>
+
+            <div class="story-content">
+                <p>就在这时，一道身影出现在门口。</p>
+                
+                <p>是<span class="highlight">师尊</span>。</p>
+                
+                <p>他看起来四十多岁，鬓角微白，眼神深邃得像是藏着千年的岁月。你知道他已经活了八百年，是宗门里资历最老的长老之一。</p>
+                
+                <p>他看着李师兄，又看着你手里的古籍，叹了口气。</p>
+                
+                <div class="dialogue-box master">
+                    <div class="speaker">师尊</div>
+                    <div class="content">【"血炼大法......我藏了五百年，还是被找到了。"】</div>
+                </div>
+                
+                <p>他走到李师兄身边，伸手探了探他的脉搏，摇了摇头。</p>
+                
+                <div class="dialogue-box master">
+                    <div class="speaker">师尊</div>
+                    <div class="content">【"经脉尽断，神魂将散。救不了了。"】</div>
+                </div>
+                
+                <p>他转向你，目光复杂。</p>
+                
+                <div class="dialogue-box master">
+                    <div class="speaker">师尊</div>
+                    <div class="content">【"血炼大法，可以吸收他人修为。李师兄金丹期的修为，足够让你直接筑基，甚至触摸金丹的门槛。"】</div>
+                </div>
+                
+                <p>他顿了顿，声音低沉。</p>
+                
+                <div class="dialogue-box master">
+                    <div class="speaker">师尊</div>
+                    <div class="content">【"但血炼会损害道心。走这条路的人，十个有九个最终入魔。<span class="danger">而且一旦被宗门发现，立刻处死。</span>"】</div>
+                </div>
+                
+                <p>李师兄的身体越来越亮，修为正在飞速消散。他用尽最后的力气，将修为凝成一颗血红色的珠子，递到你面前。</p>
+                
+                <div class="dialogue-box li">
+                    <div class="speaker">李师兄</div>
+                    <div class="content">【"师弟......选择权......在你......"】</div>
+                </div>
+                
+                <p>他的声音戛然而止。身体化作点点星光，消散在空气中。</p>
+                
+                <p>只剩下那颗血珠，静静地悬浮在你面前，散发着诱人的光芒。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界08：凡人修仙传</h1>
+                <div class="subtitle">第四折 · 抉择</div>
+            </div>
+
+            <div class="story-content">
+                <p>师尊站在一旁，没有阻止你，也没有催促你。</p>
+                
+                <p>他只是看着你，眼神中带着某种......期待。</p>
+                
+                <div class="dialogue-box master">
+                    <div class="speaker">师尊</div>
+                    <div class="content">【"修仙一途，本就是逆天而行。有人选择捷径，有人选择正道。没有对错，只有选择。"】</div>
+                </div>
+                
+                <p>他的声音很轻，像是在自言自语。</p>
+                
+                <div class="dialogue-box master">
+                    <div class="speaker">师尊</div>
+                    <div class="content">【"但每一个选择，都有代价。"】</div>
+                </div>
+                
+                <p>血珠的光芒在你眼前跳动，像是李师兄最后的心跳。</p>
+                
+                <p>你想起过去五十年的苦修。日复一日，年复一年，看着同门飞升，自己却原地踏步。那种绝望，那种不甘，像是一把钝刀，一点一点地割着你的心。</p>
+                
+                <p>而现在，捷径就在眼前。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight" style="text-align: center; font-size: 1.1em;">你伸出手——</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    拒绝血珠，埋葬李师兄，继续正道修炼
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    接受血珠，追求更强大的力量
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    接受血珠，但只用这一次，绝不再血炼
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界08：凡人修仙传</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>心魔</h2>
+                
+                <div class="ending-desc">
+                    <p>你接过血珠，将它吞入腹中。</p>
+                    <p>灼热的力量在经脉中奔涌，你感到自己的修为在飞速提升。炼气巅峰、筑基初期、筑基中期......只用了一个时辰，你就达到了别人百年的修为。</p>
+                    <p>师尊看着你，没有说话，只是轻轻叹了口气。</p>
+                    <p>接下来的日子，你努力修炼，再也没有碰过血炼大法。你告诉自己，这只是一次例外，只是为了不辜负李师兄的牺牲。</p>
+                    <p>但心魔已经种下。</p>
+                    <p>每次修炼，你都会梦到李师兄。他站在你面前，浑身是血，问你：值得吗？</p>
+                    <p>你拼命压制心魔，勉强修炼到金丹期。但当你试图突破元婴时，心魔爆发了。</p>
+                    <p>李师兄的脸在你眼前不断闪现。他的声音在你耳边回响：【"让我的死有点意义......"】</p>
+                    <p>你的神魂开始崩溃。三百岁，你死在了突破元婴的关口。</p>
+                    <p>临终前，你看到师尊站在床边，眼神复杂。</p>
+                    <div class="dialogue-box master" style="margin: 16px 0;">
+                        <div class="speaker">师尊</div>
+                        <div class="content">【"捷径......从来都不是捷径。"】</div>
+                    </div>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界08：凡人修仙传</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>魔道</h2>
+                
+                <div class="ending-desc">
+                    <p>你接过血珠，将它吞入腹中。</p>
+                    <p>力量在体内炸开，你从未感受过如此强大的感觉。这就是......修为的味道。</p>
+                    <p>你想要更多。</p>
+                    <p>一个月后，你在山门外"偶遇"了一个落单的内门弟子。你告诉自己，他欺负过你，这是报复。</p>
+                    <p>三个月后，你的名字出现在宗门的通缉令上。"叛徒"、"魔修"、"杀人狂"......这些词汇与你的名字绑在一起。</p>
+                    <p>你逃入魔道，继续血炼。每杀一个人，你的修为就提升一分。你告诉自己，这是他们逼的，是这个世界逼的。</p>
+                    <p>一百岁，你已经是元婴期的魔修，在修真界臭名昭著。</p>
+                    <p>正道联盟发起围剿。十二位化神期大能，将你围困在一座荒山上。</p>
+                    <p>你拼尽全力，但寡不敌众。当最后一剑刺入你的丹田时，你看到人群中站着一个熟悉的身影。</p>
+                    <p>师尊。</p>
+                    <p>他没有出手，只是静静地看着你，眼神中没有愤怒，只有......惋惜。</p>
+                    <div class="dialogue-box master" style="margin: 16px 0;">
+                        <div class="speaker">师尊</div>
+                        <div class="content">【"我早就说过，血炼......十个有九个入魔。"】</div>
+                    </div>
+                    <p>你的神魂消散，形神俱灭。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界08：凡人修仙传</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>凡人仙帝</h2>
+                
+                <div class="ending-desc">
+                    <p>你收回手。</p>
+                    <p>血珠在你面前悬浮了片刻，然后缓缓落地，化作一滩血水，渗入泥土。</p>
+                    <p>你跪下来，用手刨开泥土，将李师兄最后的痕迹埋葬。</p>
+                    <p>师尊站在一旁，看着你，嘴角微微上扬。</p>
+                    <div class="dialogue-box master" style="margin: 16px 0;">
+                        <div class="speaker">师尊</div>
+                        <div class="content">【"你做了正确的选择。这条路很长，但我相信你。"】</div>
+                    </div>
+                    <p>接下来的日子，你继续苦修。一年、十年、一百年......你依然是宗门里修炼最慢的弟子。</p>
+                    <p>但你的道心，比任何人都坚定。</p>
+                    <p>两百年后，你终于筑基。虽然慢，但每一步都走得扎实。</p>
+                    <p>因为道心纯净，你悟出了独特的心法。别人需要借助外物才能突破的瓶颈，你只需要静坐冥想，就能自然而然地跨过。</p>
+                    <p>五百年，金丹。六百年，元婴。七百年，化神。</p>
+                    <p>八百岁，你站在渡劫台上，迎接最后的天劫。</p>
+                    <p>九道天雷落下，你一一扛过。当最后一道雷光消散时，仙界的门向你敞开。</p>
+                    <p>你回望人间，看到无数废灵根弟子正在效仿你的道路。他们或许也会被嘲笑，或许也会绝望，但他们知道——有人走过这条路，并且成功了。</p>
+                    <p>你踏入仙界，身后是漫天的金光。</p>
+                    <p>后世的修士称你为"凡人仙帝"。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 8,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(8)) {
+                gameState.completedWorlds.push(8);
+            }
+            gameState.currentWorld = 9;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界09-赛博朋克2088.html';
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界13：旧日支配者的低语 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 克苏鲁深渊主题 */
+        :root {
+            --bg-primary: #0a0d0f;
+            --bg-secondary: #0f1418;
+            --bg-card: rgba(255, 255, 255, 0.015);
+            --eldritch-green: #1a472a;
+            --eldritch-glow: #2d5a3d;
+            --madness-purple: #4a1a6b;
+            --blood: #6b1a1a;
+            --bone: #d4c8b8;
+            --fog: #8a9a8a;
+            --text-primary: #c8d0c8;
+            --text-secondary: #98a898;
+            --text-dim: #485848;
+            --danger: #8b0000;
+            /* 角色颜色 */
+            --scholar-color: #7a5aaa;
+            --scholar-bg: rgba(122, 90, 170, 0.1);
+            --scholar-border: rgba(122, 90, 170, 0.4);
+            --mayor-color: #aa8a5a;
+            --mayor-bg: rgba(170, 138, 90, 0.1);
+            --mayor-border: rgba(170, 138, 90, 0.4);
+            --priest-color: #d4c8b8;
+            --priest-bg: rgba(212, 200, 184, 0.08);
+            --priest-border: rgba(212, 200, 184, 0.3);
+            --whisper-color: #2d5a3d;
+            --whisper-bg: rgba(45, 90, 61, 0.15);
+            --whisper-border: rgba(45, 90, 61, 0.5);
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", serif; 
+            background: var(--bg-primary);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 2;
+        }
+        
+        /* 迷雾背景效果 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(45, 90, 61, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(74, 26, 107, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.3) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+            animation: fog 20s infinite alternate;
+        }
+        @keyframes fog {
+            0% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--eldritch-green);
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        .status-bar::after {
+            content: '理智值: ████░░░░';
+            position: absolute;
+            bottom: -20px;
+            right: 20px;
+            font-size: 0.7em;
+            color: var(--eldritch-glow);
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--fog);
+        }
+        .status-value.high { color: var(--bone); }
+        .status-value.mid { color: var(--fog); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--eldritch-green);
+            position: relative;
+        }
+        .scene-title::before {
+            content: '☽';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            padding: 0 12px;
+            color: var(--eldritch-glow);
+            font-size: 1.2em;
+        }
+        .scene-title h1 {
+            font-size: 1.4em;
+            color: var(--eldritch-glow);
+            margin-bottom: 8px;
+            font-weight: 400;
+            letter-spacing: 3px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.85em;
+            font-style: italic;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--text-dim);
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.2;
+            font-size: 1.02em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--eldritch-glow);
+        }
+        .story-content .purple { color: var(--scholar-color); }
+        .story-content .bone { color: var(--bone); }
+        .story-content .danger { color: var(--danger); }
+        
+        /* 低语效果 */
+        .whisper {
+            display: block;
+            text-align: center;
+            color: var(--eldritch-glow);
+            font-style: italic;
+            letter-spacing: 3px;
+            margin: 20px 0;
+            padding: 16px;
+            background: var(--whisper-bg);
+            border: 1px solid var(--whisper-border);
+            animation: whisper 3s infinite;
+        }
+        @keyframes whisper {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 24px 0;
+            padding: 16px 20px;
+            border-left: 3px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 1.9;
+        }
+        
+        /* 疯狂学者 - 紫色 */
+        .dialogue-box.scholar {
+            background: var(--scholar-bg);
+            border-color: var(--scholar-border);
+        }
+        .dialogue-box.scholar .speaker { color: var(--scholar-color); }
+        .dialogue-box.scholar .content { color: #d0c0e0; }
+        
+        /* 镇长 - 土黄色 */
+        .dialogue-box.mayor {
+            background: var(--mayor-bg);
+            border-color: var(--mayor-border);
+        }
+        .dialogue-box.mayor .speaker { color: var(--mayor-color); }
+        .dialogue-box.mayor .content { color: #e0d8c8; }
+        
+        /* 牧师 - 骨白色 */
+        .dialogue-box.priest {
+            background: var(--priest-bg);
+            border-color: var(--priest-border);
+        }
+        .dialogue-box.priest .speaker { color: var(--priest-color); }
+        .dialogue-box.priest .content { color: #e8e0d8; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--text-dim);
+            color: var(--text-secondary);
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.7;
+        }
+        .choice-btn:hover {
+            border-color: var(--eldritch-glow);
+            color: var(--eldritch-glow);
+            box-shadow: 0 0 20px rgba(45, 90, 61, 0.2);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--eldritch-green);
+            color: var(--eldritch-glow);
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 3px;
+        }
+        .continue-btn:hover {
+            box-shadow: 0 0 20px rgba(45, 90, 61, 0.3);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--eldritch-glow);
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--eldritch-glow);
+            font-size: 1.4em;
+            margin-bottom: 24px;
+            letter-spacing: 3px;
+            font-weight: 400;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.2;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 18px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 24px 0;
+            padding: 16px;
+        }
+        .ending-panel .stability-change.positive { 
+            color: var(--fog);
+            background: rgba(138, 154, 138, 0.1);
+            border: 1px solid rgba(138, 154, 138, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--danger);
+            background: rgba(139, 0, 0, 0.1);
+            border: 1px solid rgba(139, 0, 0, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 0.98em; }
+            .scene-title h1 { font-size: 1.2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">13/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">场景</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：阿卡姆镇 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界13：旧日支配者的低语</h1>
+                <div class="subtitle">第一章 · 不祥的征兆</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼睛。</p>
+                
+                <p>浓雾笼罩着一切。你站在一条鹅卵石铺成的街道上，两旁是歪斜的维多利亚式建筑，它们的窗户像是空洞的眼眶，在雾中注视着你。空气中弥漫着海水、腐烂和某种更古老、更可怕的气息。</p>
+                
+                <p>这是<span class="highlight">阿卡姆镇</span>。</p>
+                
+                <p>你是一名调查员，受雇于镇议会，前来调查近日发生的一系列怪事：渔民在海上看到了不可名状的巨影，图书馆管理员在阅读一本古书后发疯，而每到午夜，整座小镇都能听到来自地底的低沉呢喃。</p>
+                
+                <p>那声音......你也听到了。</p>
+                
+                <span class="whisper">伊阿......伊阿......克苏鲁......法塔根......</span>
+                
+                <p>它像是从你的脑海深处响起，又像是从天空、从大地、从每一块石头和每一滴水中传来。你无法理解那些词语的含义，但它们让你的脊背发凉，让你的心跳加速，让你想要尖叫，又想要跪下来膜拜。</p>
+                
+                <p>你摇摇头，试图驱散那些声音。你是调查员，你相信理性，相信逻辑，相信一切都有合理的解释。</p>
+                
+                <p>但当你走进镇议会大厅，看到那些人的眼神时，你知道——这一次，理性可能帮不了你。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：真相 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界13：旧日支配者的低语</h1>
+                <div class="subtitle">第二章 · 深渊的真相</div>
+            </div>
+
+            <div class="story-content">
+                <p>镇长是一个秃顶的中年男人，眼窝深陷，像是很多天没有睡觉。他把一本古老的羊皮书推到你面前，书页上画满了让人头晕目眩的符号和图案。</p>
+                
+                <div class="dialogue-box mayor">
+                    <div class="speaker">镇长</div>
+                    <div class="content">【"它要醒了。沉睡在海底的那个东西......那个我们的祖先用鲜血封印的东西......它要醒了。"】</div>
+                </div>
+                
+                <p>他的声音在颤抖。</p>
+                
+                <div class="dialogue-box mayor">
+                    <div class="speaker">镇长</div>
+                    <div class="content">【"根据古书记载，只有一种方法可以重新封印它——<span class="danger">献祭三个无辜者的生命</span>。他们的鲜血会成为新的封印，让它再沉睡一百年。"】</div>
+                </div>
+                
+                <p>牧师站在角落里，脸色苍白。</p>
+                
+                <div class="dialogue-box priest">
+                    <div class="speaker">牧师</div>
+                    <div class="content">【"以杀止杀，与邪神何异？我们应该抗争到底，而不是用无辜者的血来换取苟且。"】</div>
+                </div>
+                
+                <div class="dialogue-box mayor">
+                    <div class="speaker">镇长</div>
+                    <div class="content">【"三条命换一千条命，这是简单的算术！如果我们什么都不做，三天后，整座小镇都会被吞噬！"】</div>
+                </div>
+                
+                <p>就在这时，一个声音从阴影中传来。</p>
+                
+                <div class="dialogue-box scholar">
+                    <div class="speaker">疯狂学者</div>
+                    <div class="content">【"也许......还有第三种方法。"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：学者 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界13：旧日支配者的低语</h1>
+                <div class="subtitle">第三章 · 疯狂学者</div>
+            </div>
+
+            <div class="story-content">
+                <p>他从阴影中走出来。一个瘦削的男人，穿着破旧的学者长袍，眼睛里闪烁着某种......不正常的光芒。他的头发花白，但看起来并不老，只是像是经历了太多不该经历的事情。</p>
+                
+                <div class="dialogue-box scholar">
+                    <div class="speaker">疯狂学者</div>
+                    <div class="content">【"我研究这些古老的知识已经三十年了。我知道那些低语的含义，我知道它的弱点。"】</div>
+                </div>
+                
+                <p>他走到你面前，眼神灼灼。</p>
+                
+                <div class="dialogue-box scholar">
+                    <div class="speaker">疯狂学者</div>
+                    <div class="content">【"不需要献祭。我们可以用禁忌的知识对抗它，用人类的意志封印它。但这需要......勇气。"】</div>
+                </div>
+                
+                <div class="dialogue-box mayor">
+                    <div class="speaker">镇长</div>
+                    <div class="content">【"你疯了！你的'禁忌知识'已经让多少人发疯了？"】</div>
+                </div>
+                
+                <div class="dialogue-box scholar">
+                    <div class="speaker">疯狂学者</div>
+                    <div class="content">【"成功率只有10%。失败了，全镇陪葬。但如果成功......我们就能真正地击败它，而不是让它继续沉睡，等待下一次苏醒。"】</div>
+                </div>
+                
+                <p>他看着你，眼神中有一种奇怪的期待。</p>
+                
+                <div class="dialogue-box scholar">
+                    <div class="speaker">疯狂学者</div>
+                    <div class="content">【"你愿意赌吗？"】</div>
+                </div>
+                
+                <span class="whisper">来吧......来吧......让我看看你的选择......</span>
+                
+                <p>低语声越来越响。你感到自己的理智正在一点一点地流失，像是沙漏里的细沙。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界13：旧日支配者的低语</h1>
+                <div class="subtitle">第四章 · 献祭之夜</div>
+            </div>
+
+            <div class="story-content">
+                <p>第三天的夜晚。月亮被乌云遮蔽，海面上翻涌着不自然的波浪。整座小镇笼罩在一种末日般的恐惧中。</p>
+                
+                <p>三名献祭候选人被带到了广场上：一个是镇上的惯犯，偷窃成性；一个是流浪汉，无家可归；还有一个......是你在调查中结识的朋友，一个善良的渔夫。</p>
+                
+                <p>他们的眼睛里都是恐惧。</p>
+                
+                <div class="dialogue-box mayor">
+                    <div class="speaker">镇长</div>
+                    <div class="content">【"时间不多了。选择三个人，完成献祭，我们就能活下去。"】</div>
+                </div>
+                
+                <div class="dialogue-box priest">
+                    <div class="speaker">牧师</div>
+                    <div class="content">【"不！我们不能这样做！这是谋杀！"】</div>
+                </div>
+                
+                <div class="dialogue-box scholar">
+                    <div class="speaker">疯狂学者</div>
+                    <div class="content">【"或者......跟我来。我已经准备好了一切。但你要知道，这条路，可能会让你失去理智。"】</div>
+                </div>
+                
+                <p>海面上，某种巨大的东西正在升起。你能感觉到它的存在——古老的、邪恶的、超越人类理解的存在。它的目光落在你身上，像是千万根针刺入你的灵魂。</p>
+                
+                <span class="whisper">选择吧......选择吧......无论你选择什么......我都会看到......</span>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight" style="text-align: center;">你做出了选择——</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    选择罪犯和流浪汉献祭，但放过你的朋友
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    拒绝献祭，也拒绝冒险，逃离阿卡姆镇
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    跟随疯狂学者，用禁忌知识对抗邪神
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界13：旧日支配者的低语</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>必要之恶</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了献祭。</p>
+                    <p>你告诉自己，这是必要之恶。三条命换一千条命，这是简单的算术。罪犯和流浪汉......他们本来就是社会的边缘人，没有人会想念他们。</p>
+                    <p>但你放过了你的朋友。你需要第三个人，于是你选择了一个陌生人——一个你不认识的、不会让你愧疚的人。</p>
+                    <p>仪式在午夜进行。鲜血流入古老的符文，海面上的巨影缓缓沉入深渊。低语声渐渐消失，乌云散去，月光重新照耀大地。</p>
+                    <p>阿卡姆镇得救了。</p>
+                    <p>你成为了英雄。镇民们感激你，赞美你，把你当作救世主。但每当你闭上眼睛，你都会看到那三个人的脸——他们临死前的恐惧，他们无声的质问。</p>
+                    <p>你开始喝酒。开始失眠。开始在半夜惊醒，浑身冷汗。</p>
+                    <p>二十年后的一个夜晚，你再也无法承受了。你写下一封忏悔信，然后走向了那片曾经吞噬过三个人的海。</p>
+                    <p>你沉入海底的时候，似乎听到了那个声音：</p>
+                    <p class="no-indent" style="color: var(--eldritch-glow); text-align: center; font-style: italic;">【我一直在等你......】</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界13：旧日支配者的低语</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>逃亡者</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了逃跑。</p>
+                    <p>你不是英雄。你只是一个普通的调查员，你没有义务为这座疯狂的小镇牺牲任何东西。献祭是谋杀，冒险是自杀，唯一理智的选择就是离开。</p>
+                    <p>你趁着混乱，偷了一匹马，连夜逃出了阿卡姆镇。</p>
+                    <p>你听到了身后的尖叫声。你看到了天空中升起的巨大阴影。你感觉到了大地的震颤和海水的咆哮。</p>
+                    <p>但你没有回头。</p>
+                    <p>第二天早上，阿卡姆镇从地图上消失了。一千人，连同他们的房屋、街道和记忆，全部被吞噬，只剩下一片空旷的海岸和永恒的迷雾。</p>
+                    <p>你活了下来。但你再也无法入睡。</p>
+                    <p>每当你闭上眼睛，你都能听到那些低语。它们跟着你，从阿卡姆镇跟到了每一个你去的地方。它们在你的脑海中回荡，日复一日，夜复一夜。</p>
+                    <p>三天后，你在一家旅馆的房间里被发现。你用自己的指甲抓破了墙壁，在上面画满了那些让人疯狂的符号。</p>
+                    <p>你的眼睛是空的，嘴里还在喃喃自语：</p>
+                    <p class="no-indent" style="color: var(--eldritch-glow); text-align: center; font-style: italic;">【伊阿......伊阿......克苏鲁......法塔根......】</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界13：旧日支配者的低语</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>深渊凝视者</h2>
+                
+                <div class="ending-desc">
+                    <p>你跟随疯狂学者走进了黑暗。</p>
+                    <p>他带你来到一个地下洞穴，墙壁上刻满了古老的符文，空气中弥漫着让人窒息的气息。他把一本书递给你——那本书的封面是用人皮制成的，书页上写满了不属于任何人类语言的文字。</p>
+                    <div class="dialogue-box scholar" style="margin: 16px 0;">
+                        <div class="speaker">疯狂学者</div>
+                        <div class="content">【"读它。理解它。然后......用你的意志对抗它。"】</div>
+                    </div>
+                    <p>你开始阅读。那些文字像是活的，它们钻进你的眼睛，钻进你的大脑，钻进你灵魂最深处的角落。你看到了宇宙的真相——人类只是蝼蚁，地球只是尘埃，而那些沉睡在深渊中的存在，才是真正的主宰。</p>
+                    <p>你的理智在崩溃。但你没有放弃。</p>
+                    <p>你用尽全部的意志，把那些知识转化为武器，向着海面上的巨影发起了攻击。光芒与黑暗交织，尖叫与低语交错，整个世界都在颤抖。</p>
+                    <p>然后，一切归于寂静。</p>
+                    <p>邪神被封印了。不是沉睡，是真正的封印。它的力量被削弱，它的意识被禁锢，它再也无法苏醒。</p>
+                    <p>阿卡姆镇得救了。但你......你再也不是原来的你了。</p>
+                    <p>你被送进了精神病院，在那里度过了余生。你的眼睛里永远带着某种空洞的光芒，你的嘴里偶尔会喃喃自语一些没人听得懂的话。</p>
+                    <p>但你睡得很安稳。因为你知道，那些低语永远不会再响起了。</p>
+                    <p>七十岁那年，你在病床上安详离世。葬礼上，整个阿卡姆镇的人都来了。他们不知道你经历了什么，只知道是你拯救了他们。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 13,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(13)) {
+                gameState.completedWorlds.push(13);
+            }
+            gameState.currentWorld = 14;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界14-维多利亚风云录.html';
+        }
+    </script>
+</body>
+</html>
+
+

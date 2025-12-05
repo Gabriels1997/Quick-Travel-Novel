@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界05：星际帝国崛起 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 太空深蓝主题 */
+        :root {
+            --bg-primary: #0a0a12;
+            --bg-secondary: #0d1117;
+            --bg-card: rgba(255, 255, 255, 0.02);
+            --gold: #D4AF37;
+            --star-blue: #4a9eff;
+            --star-blue-light: #7eb8ff;
+            --nebula: #9d4edd;
+            --brown: #3d4f5f;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-dim: #484f58;
+            --danger: #f85149;
+            --warning: #d29922;
+            /* 角色颜色 */
+            --envoy-color: #9d4edd;
+            --envoy-bg: rgba(157, 78, 221, 0.1);
+            --envoy-border: rgba(157, 78, 221, 0.4);
+            --war-color: #f85149;
+            --war-bg: rgba(248, 81, 73, 0.1);
+            --war-border: rgba(248, 81, 73, 0.4);
+            --peace-color: #3fb950;
+            --peace-bg: rgba(63, 185, 80, 0.1);
+            --peace-border: rgba(63, 185, 80, 0.4);
+            --ally-color: #58a6ff;
+            --ally-bg: rgba(88, 166, 255, 0.1);
+            --ally-border: rgba(88, 166, 255, 0.4);
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif; 
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 8px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--gold);
+        }
+        .status-value.high { color: #3fb950; }
+        .status-value.mid { color: var(--gold); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .scene-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--star-blue) 0%, var(--nebula) 50%, var(--star-blue) 100%);
+        }
+        .scene-title h1 {
+            font-size: 1.6em;
+            color: var(--star-blue-light);
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.2;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--star-blue-light);
+            font-weight: 600;
+        }
+        .story-content .nebula {
+            color: var(--nebula);
+        }
+        .story-content .danger { color: var(--danger); }
+        .story-content .warning { color: var(--warning); }
+
+        /* 信息框 - 舰桥风格 */
+        .info-box {
+            background: rgba(74, 158, 255, 0.05);
+            border: 1px solid var(--brown);
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+            color: var(--star-blue-light);
+            text-indent: 0;
+            font-size: 0.95em;
+            line-height: 1.8;
+            font-family: "Courier New", monospace;
+        }
+        .info-box .title {
+            color: var(--star-blue);
+            font-weight: 600;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--brown);
+            padding-bottom: 8px;
+        }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 24px 0;
+            padding: 16px 20px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 1.8;
+        }
+        
+        /* 外星使者 - 紫色 */
+        .dialogue-box.envoy {
+            background: var(--envoy-bg);
+            border-color: var(--envoy-border);
+        }
+        .dialogue-box.envoy .speaker { color: var(--envoy-color); }
+        .dialogue-box.envoy .content { color: #e2d4f0; }
+        
+        /* 主战派 - 红色 */
+        .dialogue-box.war {
+            background: var(--war-bg);
+            border-color: var(--war-border);
+        }
+        .dialogue-box.war .speaker { color: var(--war-color); }
+        .dialogue-box.war .content { color: #fdd; }
+        
+        /* 主和派 - 绿色 */
+        .dialogue-box.peace {
+            background: var(--peace-bg);
+            border-color: var(--peace-border);
+        }
+        .dialogue-box.peace .speaker { color: var(--peace-color); }
+        .dialogue-box.peace .content { color: #d4f4dd; }
+        
+        /* 外星盟友 - 蓝色 */
+        .dialogue-box.ally {
+            background: var(--ally-bg);
+            border-color: var(--ally-border);
+        }
+        .dialogue-box.ally .speaker { color: var(--ally-color); }
+        .dialogue-box.ally .content { color: #d4e8ff; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #161b22 0%, #0d1117 100%);
+            border: 2px solid var(--brown);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.6;
+        }
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--star-blue);
+            color: var(--star-blue-light);
+            box-shadow: 0 6px 20px rgba(74, 158, 255, 0.2);
+        }
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            background: linear-gradient(135deg, #161b22 0%, #0d1117 100%);
+            border: 2px solid var(--brown);
+            border-radius: 8px;
+            color: var(--star-blue-light);
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--star-blue);
+            box-shadow: 0 6px 20px rgba(74, 158, 255, 0.2);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 2px solid var(--star-blue);
+            border-radius: 16px;
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--star-blue-light);
+            font-size: 1.6em;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.2;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 16px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 24px 0;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        .ending-panel .stability-change.positive { 
+            color: #3fb950;
+            background: rgba(63, 185, 80, 0.1);
+            border: 1px solid rgba(63, 185, 80, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--danger);
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid rgba(248, 81, 73, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.4em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">05/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">场景</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：舰桥 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界05：星际帝国崛起</h1>
+                <div class="subtitle">Scene 1 · 封锁</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼睛。</p>
+                
+                <p>面前是一面巨大的舷窗。透过三层强化玻璃，你看到了宇宙——不是人类想象中那种浪漫的星空，而是一片冷漠的、无边无际的黑暗。零星的恒星散布其中，像是被遗忘在角落的尘埃。</p>
+                
+                <p>这是<span class="highlight">希望号</span>殖民舰的舰桥。人类最后的家园。</p>
+                
+                <div class="info-box">
+                    <div class="title">【舰桥状态报告】</div>
+                    舰队位置：猎户座旋臂边缘，距地球4.2光年<br>
+                    殖民者人数：102,847人<br>
+                    舰队状态：被外星联盟封锁，第17天<br>
+                    跃迁引擎：可用，但被干扰场压制<br>
+                    指挥官状态：重伤昏迷
+                </div>
+                
+                <p>十七天前，人类殖民舰队在这片星域遭遇了外星联盟的封锁舰队。三十七艘巨型战舰环绕着你们，像猎人围住一只受伤的猎物。</p>
+                
+                <p>指挥官在第一次交火中重伤昏迷。作为副指挥官，十万人的命运落在了你的肩上。</p>
+                
+                <p>通讯频道里传来外星联盟的最后通牒，那是一种经过翻译器处理的机械声音：</p>
+                
+                <div class="dialogue-box envoy">
+                    <div class="speaker">联盟使者</div>
+                    <div class="content">【"人类舰队，你们有72小时。交出跃迁引擎技术，我们保证你们的安全。拒绝，则意味着毁灭。"】</div>
+                </div>
+                
+                <p>通讯中断了。舰桥上一片沉默。</p>
+                
+                <p>在宇宙的尺度上，72小时不过是一瞬间。但对于被困在这片虚空中的十万人来说，这可能是他们最后的72小时。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：分裂 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界05：星际帝国崛起</h1>
+                <div class="subtitle">Scene 2 · 分裂</div>
+            </div>
+
+            <div class="story-content">
+                <p>会议室里的争论已经持续了六个小时。</p>
+                
+                <p>主战派的代表是舰队安全官陈上校。他站在会议桌前，军装笔挺，眼神如同外面的星空一样冰冷。</p>
+                
+                <div class="dialogue-box war">
+                    <div class="speaker">陈上校</div>
+                    <div class="content">【"跃迁引擎是人类三百年的技术结晶。交出去，我们就永远失去了星际航行的能力。我们会变成他们的奴隶。"】</div>
+                </div>
+                
+                <p>他的拳头砸在桌上。</p>
+                
+                <div class="dialogue-box war">
+                    <div class="speaker">陈上校</div>
+                    <div class="content">【"宁为玉碎，不为瓦全。人类，绝不投降。"】</div>
+                </div>
+                
+                <p>主和派的代表是殖民议会议长林女士。她的声音很平静，但平静中带着疲惫。</p>
+                
+                <div class="dialogue-box peace">
+                    <div class="speaker">林议长</div>
+                    <div class="content">【"技术可以重新研发。但十万条人命，死了就是死了。"】</div>
+                </div>
+                
+                <p>她看向窗外那些巨大的外星战舰。</p>
+                
+                <div class="dialogue-box peace">
+                    <div class="speaker">林议长</div>
+                    <div class="content">【"我们有老人，有孩子，有孕妇。他们不是战士。他们只是想找一个新家。"】</div>
+                </div>
+                
+                <p>两派僵持不下。而时间，正在一秒一秒地流逝。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>就在这时，一条加密通讯悄悄传入了你的私人终端。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：第三方 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界05：星际帝国崛起</h1>
+                <div class="subtitle">Scene 3 · 第三方</div>
+            </div>
+
+            <div class="story-content">
+                <p>你独自来到舰桥的观测室，打开了那条加密通讯。</p>
+                
+                <p>全息投影中出现了一个身影——那是一种你从未见过的生命形式。它的身体由半透明的晶体构成，内部流动着微弱的光芒，像是一颗被赋予了生命的星云。</p>
+                
+                <div class="dialogue-box ally">
+                    <div class="speaker">艾瑟拉使者</div>
+                    <div class="content">【"人类指挥官。我是艾瑟拉族的使者。我们是联盟中的......弱势种族。"】</div>
+                </div>
+                
+                <p>它的声音像是风穿过水晶的声音，清澈而遥远。</p>
+                
+                <div class="dialogue-box ally">
+                    <div class="speaker">艾瑟拉使者</div>
+                    <div class="content">【"联盟并非铁板一块。统治者压迫弱者，这是宇宙中最古老的故事。我们可以帮助你们逃离封锁——但我们需要你们的承诺。"】</div>
+                </div>
+                
+                <p>你问它需要什么承诺。</p>
+                
+                <div class="dialogue-box ally">
+                    <div class="speaker">艾瑟拉使者</div>
+                    <div class="content">【"帮助我们对抗联盟的霸权。人类的跃迁技术，可以改变整个银河的力量格局。"】</div>
+                </div>
+                
+                <p class="center">· · ·</p>
+                
+                <p>你关闭通讯，站在舷窗前。</p>
+                
+                <p>窗外，联盟的战舰如同钢铁的山脉，沉默地悬浮在虚空中。更远处，是无尽的星海。</p>
+                
+                <p>人类在宇宙中航行了三百年，走过了无数光年的距离。但此刻，你意识到一个事实：在这片浩瀚的宇宙中，人类不过是刚刚学会走路的孩子。</p>
+                
+                <p>而孩子的第一步，往往决定了他未来的方向。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界05：星际帝国崛起</h1>
+                <div class="subtitle">Scene 4 · 抉择时刻</div>
+            </div>
+
+            <div class="story-content">
+                <p>倒计时还剩12小时。</p>
+                
+                <p>你站在舰桥中央，所有人的目光都集中在你身上。主战派、主和派、普通船员、殖民者代表——他们都在等待你的决定。</p>
+                
+                <p>通讯器再次响起。这一次，是联盟使者的声音。</p>
+                
+                <div class="dialogue-box envoy">
+                    <div class="speaker">联盟使者</div>
+                    <div class="content">【"人类指挥官，时间不多了。你们的选择是什么？"】</div>
+                </div>
+                
+                <p>你注意到使者的声音中有一丝......不同。不是威胁，更像是某种期待。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>舷窗外，星光冷漠地闪烁着。它们见证过无数文明的诞生与毁灭，对于人类的命运，它们不会有任何感情。</p>
+                
+                <p>但人类会有。</p>
+                
+                <p class="highlight" style="text-align: center; font-size: 1.1em; margin: 32px 0;">十万人的命运，此刻握在你手中。</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    接受联盟条件，交出跃迁技术以换取和平
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    接受艾瑟拉的帮助，带领舰队逃离封锁
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    与各个弱势种族分别谈判，建立新的星际联盟
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界05：星际帝国崛起</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>和平的代价</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了和平。</p>
+                    <p>跃迁引擎的全部技术资料被传输给了联盟。作为交换，人类舰队获准在边缘星系的一颗行星上建立殖民地。</p>
+                    <p>十万人活了下来。但人类失去了星际航行的能力。</p>
+                    <p>没有跃迁引擎，你们被困在这颗行星上，永远无法离开。联盟的巡逻舰定期经过，监视着这个"人类保护区"。</p>
+                    <p>三十年后，你站在殖民地的山丘上，看着天空中划过的联盟飞船。</p>
+                    <p>孩子们从未见过地球。他们出生在这颗陌生的星球上，在联盟的监视下长大。他们不知道什么是自由，因为他们从未拥有过。</p>
+                    <p>你活到了八十岁。临终前，你望着星空，想起了那个做出选择的夜晚。</p>
+                    <p>人类活下来了。但那还算是人类吗？</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界05：星际帝国崛起</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>流亡者</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了逃跑。</p>
+                    <p>艾瑟拉族按照承诺，在封锁线上制造了一个缺口。人类舰队全速启动跃迁引擎，消失在星际空间中。</p>
+                    <p>你们逃出来了。但艾瑟拉族为此付出了代价。</p>
+                    <p>三个月后，你收到消息：联盟以"叛国罪"为由，对艾瑟拉族实施了清洗。那个帮助你们的种族，被从银河系的历史中抹去了。</p>
+                    <p>人类舰队成为了流亡者。你们在宇宙边缘漂泊，躲避联盟的追捕，靠劫掠废弃的太空站和小行星矿场为生。</p>
+                    <p>三十年后，一支星际海盗袭击了舰队。你在保卫殖民者的战斗中阵亡。</p>
+                    <p>临终前，你想起了艾瑟拉使者的声音，像风穿过水晶。</p>
+                    <p>你们活下来了，但代价是另一个种族的灭亡。这笔债，人类永远还不清。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界05：星际帝国崛起</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>银河黎明</h2>
+                
+                <div class="ending-desc">
+                    <p>你没有回复联盟的通牒。</p>
+                    <p>在最后的12小时里，你冒险向联盟内部的每一个弱势种族发送了加密通讯。你揭露了联盟霸权的真相，提出了一个设想：如果被压迫者联合起来呢？</p>
+                    <p>艾瑟拉族第一个响应。然后是塔尔族、维拉族、还有十几个被压迫了千年的古老种族。</p>
+                    <p>当联盟使者再次发来最后通牒时，回应他的不是人类舰队的投降，而是一支由二十三个种族组成的联合舰队。</p>
+                    <p>战争没有发生。面对这支突然出现的力量，联盟的统治者选择了谈判。</p>
+                    <p>你成为了银河联邦的创始人之一。在接下来的五十年里，你推动建立了一套新的星际秩序——没有霸权，没有压迫，只有平等与合作。</p>
+                    <p>一百岁那年，你在银河议会大厅发表了最后一次演讲。演讲结束后，你坐在观景台上，看着窗外的星空。</p>
+                    <p>那些星星不再冷漠了。它们闪烁着，像是在回应你的目光。</p>
+                    <p>你平静地闭上了眼睛。在宇宙的尺度上，人类的一生不过是一瞬间。但有些瞬间，可以改变永恒。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 5,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(5)) {
+                gameState.completedWorlds.push(5);
+            }
+            gameState.currentWorld = 6;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界06-吸血鬼的禁忌之恋.html';
+        }
+    </script>
+</body>
+</html>
+

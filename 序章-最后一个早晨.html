@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>序章：最后一个早晨 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 60-30-10法则 */
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --gold: #D4AF37;
+            --gold-light: #E8C547;
+            --silver: #C0C0C0;
+            --brown: #8B7355;
+            --text-primary: #FFFFFF;
+            --text-secondary: #C0C0C0;
+            --text-dim: #7f8c8d;
+            --danger: #e74c3c;
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif; 
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 顶部状态栏 - 8px间距系统 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 8px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-item {
+            text-align: center;
+        }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--gold);
+        }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 12px;
+        }
+        .scene-title h1 {
+            font-size: 1.6em;
+            color: var(--gold);
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+        }
+
+        /* 故事内容区 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.2;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent {
+            text-indent: 0;
+        }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--gold);
+            font-weight: 600;
+        }
+        .story-content .danger {
+            color: var(--danger);
+        }
+
+        /* 信息框 - 客观信息展示 */
+        .info-box {
+            background: rgba(139, 115, 85, 0.1);
+            border-left: 3px solid var(--brown);
+            padding: 16px 20px;
+            margin: 24px 0;
+            border-radius: 0 8px 8px 0;
+            color: var(--text-dim);
+            text-indent: 0;
+            font-size: 0.95em;
+            line-height: 1.8;
+        }
+
+        /* 系统消息框 */
+        .system-message {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(212, 175, 55, 0.05) 100%);
+            border: 1px solid var(--gold);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 32px 0;
+            text-align: center;
+        }
+        .system-message .title {
+            color: var(--gold);
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+        .system-message .content {
+            color: var(--silver);
+            line-height: 2;
+        }
+
+        /* 对话框 - 【】斜体格式 */
+        .dialogue {
+            margin: 24px 0;
+            padding-left: 2em;
+            text-indent: 0;
+        }
+        .dialogue .content {
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border: 2px solid var(--brown);
+            border-radius: 8px;
+            color: var(--gold);
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--gold);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.2);
+        }
+        .continue-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 黑屏过渡 */
+        .blackout {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        .blackout.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .blackout-text {
+            color: var(--text-dim);
+            font-size: 1.5em;
+            letter-spacing: 8px;
+        }
+
+        /* 淡入动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.4em; }
+            .status-bar { flex-wrap: wrap; gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="blackout" id="blackout">
+        <div class="blackout-text" id="blackoutText"></div>
+    </div>
+
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">章节</div>
+                <div class="status-value">序章</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">进度</div>
+                <div class="status-value">0/20</div>
+            </div>
+        </div>
+
+        <!-- 场景1：出租屋 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>序章：最后一个早晨</h1>
+                <div class="subtitle">Scene 1 · 出租屋</div>
+            </div>
+
+            <div class="story-content">
+                <p>闹钟响了。</p>
+                
+                <p>从沙发上醒来，面前的电脑屏幕还亮着，显示着昨晚凌晨三点的游戏记录。又是这样的一天。</p>
+                
+                <p class="highlight no-indent" style="text-align: center; font-size: 1.2em; margin: 40px 0;">失业第127天。</p>
+                
+                <p>你揉揉眼睛，拿起手机。23条未读消息，全是招聘软件的推送。</p>
+                
+                <div class="info-box">
+                    "您投递的岗位已被查看"<br>
+                    "很遗憾，您未能通过初筛"<br>
+                    "该岗位已停止招聘"
+                </div>
+                
+                <p>你正准备关掉手机，一条新消息跳了出来：</p>
+                
+                <div class="system-message">
+                    <div class="title">【克劳乌德科技】</div>
+                    <div class="content">
+                        "您好，我们对您的简历很感兴趣。<br>
+                        诚邀您今日下午2点前来面试。<br>
+                        地址：市中心科技园A座37层<br>
+                        联系人：<span class="highlight">考瑟尔先生</span>"
+                    </div>
+                </div>
+                
+                <p>克劳乌德？你没听说过这家公司。打开浏览器搜了一下，什么也搜不到。</p>
+                
+                <p>有点可疑。但你打开冰箱看了一眼——空的。再看看银行余额——三位数。</p>
+                
+                <p>管他呢，去看看吧。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：出门 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>序章：最后一个早晨</h1>
+                <div class="subtitle">Scene 2 · 出门</div>
+            </div>
+
+            <div class="story-content">
+                <p>你换上唯一一件像样的衬衫，推开门。</p>
+                
+                <p>阳光有点刺眼。已经很久没有在白天出门了。</p>
+                
+                <p>街道上人来人往，上班的、买菜的、送外卖的，每个人都行色匆匆，每个人都有自己的目的地。</p>
+                
+                <p>公交站在马路对面。你看了看时间，还来得及。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>红灯。</p>
+                
+                <p>你站在斑马线前等待。身边有个老奶奶提着菜篮子，有个小孩牵着妈妈的手，有个西装革履的男人在打电话。</p>
+                
+                <p>普通的一天，普通的路口，普通的人们。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight no-indent" style="text-align: center; font-size: 1.1em;">绿灯亮了。</p>
+                
+                <p>你踏上斑马线——</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：意外 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>序章：最后一个早晨</h1>
+                <div class="subtitle">Scene 3 · 意外</div>
+            </div>
+
+            <div class="story-content">
+                <p class="danger no-indent" style="text-align: center; font-size: 1.4em; margin: 40px 0;">刺耳的喇叭声。</p>
+                
+                <p>你转头——一辆货车冲了过来。闯红灯。司机的脸扭曲着，在喊什么，听不清。</p>
+                
+                <p class="danger" style="font-size: 1.1em;">来不及了。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>撞击的瞬间，身体飞了起来。</p>
+                
+                <p>时间变得很慢很慢。</p>
+                
+                <p>天空很蓝。</p>
+                
+                <p>远处传来尖叫声，像是从另一个世界传来的。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p style="text-align: center; font-size: 1.8em; margin: 48px 0; color: #333;">然后，一切都变成了黑色。</p>
+            </div>
+
+            <button class="continue-btn" onclick="showBlackout()">· · ·</button>
+        </div>
+
+        <!-- 场景4：醒来 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>序章：最后一个早晨</h1>
+                <div class="subtitle">Scene 4 · 醒来</div>
+            </div>
+
+            <div class="story-content">
+                <p class="center" style="font-size: 1.3em; margin-bottom: 40px;">· · · · · ·</p>
+                
+                <p>睁开眼睛。</p>
+                
+                <p>这不是医院。</p>
+                
+                <p>这甚至不是现代世界。</p>
+                
+                <p>你站在一个巨大的圆形大厅中央。四周是高耸的石柱，刻满了看不懂的符文。穹顶上悬浮着无数光球，散发着幽蓝的光芒。</p>
+                
+                <p>面前是一块水晶——不，是一块巨大的、比人还高的水晶。它正在发出刺眼的光芒。</p>
+                
+                <p>周围站满了穿着长袍的人，有的震惊，有的兴奋，有的......恐惧？</p>
+                
+                <p>一个白发苍苍的老人走上前来，他的眼神深邃而锐利。</p>
+                
+                <p class="dialogue"><span class="content">【"不可思议......SSS级天赋觉醒。禁忌魔法的血脉。"】</span></p>
+                
+                <p>他看向这边，嘴角微微上扬。</p>
+                
+                <p class="dialogue"><span class="content">【"有趣。"】</span></p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>你低头看了看——手背上浮现着金色的纹路，正在缓缓消退。</p>
+                
+                <p class="danger">这不是你的手。</p>
+                
+                <div class="system-message">
+                    <div class="title">「系统提示」</div>
+                    <div class="content">
+                        欢迎来到 <span class="highlight">世界01：魔法学院天才</span><br><br>
+                        当前稳定性：<span class="highlight">100</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="completePrologue()">进入世界01</button>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showBlackout() {
+            var blackout = document.getElementById('blackout');
+            var blackoutText = document.getElementById('blackoutText');
+            
+            blackout.classList.add('active');
+            blackoutText.innerHTML = '';
+            
+            setTimeout(function() {
+                blackoutText.innerHTML = '· · · · · ·';
+            }, 800);
+            
+            setTimeout(function() {
+                blackout.classList.remove('active');
+                goToScene(4);
+            }, 2500);
+        }
+
+        function completePrologue() {
+            var gameState = {
+                stability: 100,
+                completedWorlds: [],
+                currentWorld: 1,
+                prologueCompleted: true
+            };
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            window.location.href = '世界01-魔法学院天才.html';
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                var state = JSON.parse(saved);
+                if (state.prologueCompleted) {
+                    if (confirm('你已经完成过序章了。\n\n要重新体验序章吗？\n点击"取消"将返回主页。')) {
+                        // 继续
+                    } else {
+                        window.location.href = '开始游戏.html';
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界19：黑暗格林童话 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 暗黑童话主题 */
+        :root {
+            --bg-primary: #0d0a10;
+            --bg-secondary: #150f18;
+            --bg-card: rgba(255, 240, 255, 0.02);
+            --blood-apple: #8b0000;
+            --poison-green: #2d5a2d;
+            --glass-blue: #4a6a8a;
+            --gold-thread: #b8860b;
+            --bone-white: #f0e8e0;
+            --text-primary: #d8d0e0;
+            --text-secondary: #a8a0b0;
+            --text-dim: #686070;
+            /* 角色颜色 */
+            --snow-color: #8b0000;
+            --snow-bg: rgba(139, 0, 0, 0.08);
+            --snow-border: rgba(139, 0, 0, 0.4);
+            --red-color: #a04020;
+            --red-bg: rgba(160, 64, 32, 0.08);
+            --red-border: rgba(160, 64, 32, 0.4);
+            --cinder-color: #4a6a8a;
+            --cinder-bg: rgba(74, 106, 138, 0.08);
+            --cinder-border: rgba(74, 106, 138, 0.4);
+            --book-color: #b8860b;
+            --book-bg: rgba(184, 134, 11, 0.08);
+            --book-border: rgba(184, 134, 11, 0.4);
+        }
+        
+        body { 
+            font-family: "STSong", "SimSun", "Georgia", serif; 
+            background: var(--bg-primary);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 2.1;
+        }
+        
+        /* 童话森林背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 30% 20%, rgba(139, 0, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(45, 90, 45, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(184, 134, 11, 0.03) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--gold-thread);
+            border-style: double;
+            border-width: 3px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            letter-spacing: 2px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--gold-thread);
+        }
+        .status-value.high { color: var(--poison-green); }
+        .status-value.mid { color: var(--gold-thread); }
+        .status-value.low { color: var(--blood-apple); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 3px double var(--gold-thread);
+            position: relative;
+        }
+        .scene-title::before {
+            content: '📖';
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            padding: 0 16px;
+            font-size: 1.4em;
+        }
+        .scene-title h1 {
+            font-size: 1.5em;
+            color: var(--bone-white);
+            margin-bottom: 8px;
+            font-weight: 400;
+            letter-spacing: 4px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+            font-style: italic;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 3px double var(--gold-thread);
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.3;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content p.fairy-tale {
+            font-style: italic;
+            color: var(--gold-thread);
+            text-align: center;
+            text-indent: 0;
+        }
+        .story-content .highlight {
+            color: var(--bone-white);
+        }
+        .story-content .blood { color: var(--blood-apple); }
+        .story-content .poison { color: var(--poison-green); }
+        .story-content .glass { color: var(--glass-blue); }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 26px 0;
+            padding: 18px 22px;
+            border-left: 3px solid;
+            position: relative;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 2;
+        }
+        
+        /* 白雪公主 - 血红 */
+        .dialogue-box.snow {
+            background: var(--snow-bg);
+            border-color: var(--snow-border);
+        }
+        .dialogue-box.snow .speaker { color: var(--snow-color); }
+        .dialogue-box.snow .content { color: #e8d0d0; }
+        
+        /* 小红帽 - 猎人橙 */
+        .dialogue-box.red {
+            background: var(--red-bg);
+            border-color: var(--red-border);
+        }
+        .dialogue-box.red .speaker { color: var(--red-color); }
+        .dialogue-box.red .content { color: #e8dcd0; }
+        
+        /* 灰姑娘 - 玻璃蓝 */
+        .dialogue-box.cinder {
+            background: var(--cinder-bg);
+            border-color: var(--cinder-border);
+        }
+        .dialogue-box.cinder .speaker { color: var(--cinder-color); }
+        .dialogue-box.cinder .content { color: #d0d8e0; }
+        
+        /* 童话之书 - 金色 */
+        .dialogue-box.book {
+            background: var(--book-bg);
+            border-color: var(--book-border);
+        }
+        .dialogue-box.book .speaker { color: var(--book-color); }
+        .dialogue-box.book .content { color: #f0e8d0; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 22px 26px;
+            margin-bottom: 16px;
+            background: var(--bg-card);
+            border: 2px solid var(--gold-thread);
+            color: var(--text-secondary);
+            font-size: 1.02em;
+            font-family: "STSong", "SimSun", serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.8;
+        }
+        .choice-btn:hover {
+            border-color: var(--bone-white);
+            color: var(--bone-white);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 32px;
+            background: var(--bg-card);
+            border: 2px solid var(--gold-thread);
+            color: var(--gold-thread);
+            font-size: 1.05em;
+            font-family: "STSong", "SimSun", serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 4px;
+        }
+        .continue-btn:hover {
+            border-color: var(--bone-white);
+            color: var(--bone-white);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 3px double var(--gold-thread);
+            padding: 44px 36px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--bone-white);
+            font-size: 1.4em;
+            margin-bottom: 28px;
+            letter-spacing: 4px;
+            font-weight: 400;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.2;
+            color: var(--text-secondary);
+            margin-bottom: 36px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 18px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 28px 0;
+            padding: 18px;
+        }
+        .ending-panel .stability-change.positive { 
+            color: var(--poison-green);
+            background: rgba(45, 90, 45, 0.1);
+            border: 2px solid rgba(45, 90, 45, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--blood-apple);
+            background: rgba(139, 0, 0, 0.1);
+            border: 2px solid rgba(139, 0, 0, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.3em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">19/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">章节</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：坠入 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界19：黑暗格林童话</h1>
+                <div class="subtitle">第一章 · 坠入</div>
+            </div>
+
+            <div class="story-content">
+                <p class="fairy-tale">很久很久以前——</p>
+                
+                <p>你睁开眼睛。</p>
+                
+                <p>你躺在一片黑暗的森林里。树木高大而扭曲，枝桠像骨头一样伸向天空。月光透过树叶的缝隙洒下，苍白而冰冷。</p>
+                
+                <p>远处，有一座小木屋。屋顶是糖果做的，墙壁是姜饼做的，窗户是糖霜做的。</p>
+                
+                <p>你认出这个场景——这是《汉赛尔与格蕾特》的森林，那座是女巫的房子。</p>
+                
+                <p>但有什么不对劲。</p>
+                
+                <p>你走近那座房子，发现墙壁上有<span class="blood">暗红色的污渍</span>。你推开门，看到了——</p>
+                
+                <p>骨头。到处都是骨头。小小的，白白的，属于孩子的骨头。</p>
+                
+                <p>一个声音从背后传来：</p>
+                
+                <div class="dialogue-box snow">
+                    <div class="speaker">白雪公主</div>
+                    <div class="content">【"你是第一百个。"】</div>
+                </div>
+                
+                <p>你转身。一个穿着白裙子的女人站在月光下。她的皮肤苍白如雪，嘴唇红得像血，眼睛......眼睛是<span class="blood">猩红色</span>的。</p>
+                
+                <p>她微笑着，露出两颗尖锐的獠牙。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：真相 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界19：黑暗格林童话</h1>
+                <div class="subtitle">第二章 · 真相</div>
+            </div>
+
+            <div class="story-content">
+                <p>你被带到了一座城堡。城堡里住着所有你认识的童话角色——但他们都不是你记忆中的样子。</p>
+                
+                <p><span class="blood">白雪公主</span>是吸血鬼女王。她不是被王子的吻唤醒的，而是被猎人的血喂养的。那颗毒苹果，是她故意吃下的，为了假死，为了永生。</p>
+                
+                <p><span class="poison">小红帽</span>是狼人猎手。她没有被大灰狼吃掉，而是杀死了大灰狼，穿上了它的皮，继承了它的力量。现在她是森林里最可怕的猎食者。</p>
+                
+                <p><span class="glass">灰姑娘</span>的水晶鞋不是遗落的，而是故意留下的。那鞋子里藏着毒针，任何穿上它的人都会死。王子是第一个受害者。</p>
+                
+                <div class="dialogue-box red">
+                    <div class="speaker">小红帽</div>
+                    <div class="content">【"你以为童话是什么？是给孩子们讲的睡前故事？不，童话是<span class="highlight">契约</span>。每一个'从此幸福快乐'的背后，都需要血来浇灌。"】</div>
+                </div>
+                
+                <p>你明白了。这个世界的"美好结局"是谎言。维持这个谎言，需要不断献祭外来者。</p>
+                
+                <p>而你，就是第一百个献祭品。</p>
+                
+                <div class="dialogue-box cinder">
+                    <div class="speaker">灰姑娘</div>
+                    <div class="content">【"我们也不想这样。但童话的规则就是这样。如果没有献祭，这个世界就会崩溃，我们都会消失。"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：童话之书 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界19：黑暗格林童话</h1>
+                <div class="subtitle">第三章 · 童话之书</div>
+            </div>
+
+            <div class="story-content">
+                <p>那天晚上，你被关在城堡的塔楼里，等待明天的献祭仪式。</p>
+                
+                <p>月光下，一本书突然出现在你面前。封面是金色的，上面写着：<span class="highlight">《格林童话》</span>。封底的角落里，有一行几乎看不见的小字：<span style="color: #5a5040; font-size: 0.85em;">Cursor Press · 初版</span>。</p>
+                
+                <p>书自己翻开了，文字像活物一样在纸上游动。</p>
+                
+                <div class="dialogue-box book">
+                    <div class="speaker">童话之书</div>
+                    <div class="content">【"你好，第一百个献祭品。我等你很久了。"】</div>
+                </div>
+                
+                <p>你看着那本书。它的声音古老而沙哑，像是从时间深处传来。</p>
+                
+                <div class="dialogue-box book">
+                    <div class="speaker">童话之书</div>
+                    <div class="content">【"我是这个世界的规则。我创造了白雪公主，创造了小红帽，创造了灰姑娘。我也创造了献祭的规则。"】</div>
+                </div>
+                
+                <p>书页翻动，你看到了这个世界的历史——无数外来者被献祭，无数童话角色在重复着同样的剧本，日复一日，年复一年。</p>
+                
+                <div class="dialogue-box book">
+                    <div class="speaker">童话之书</div>
+                    <div class="content">【"但你是第一百个。<span class="highlight">第一百个献祭品有权提出一个问题。</span>"】</div>
+                </div>
+                
+                <p>你想了想，问道：【"有没有办法，既不献祭我，也不毁掉这个世界？"】</p>
+                
+                <p>书沉默了很久。</p>
+                
+                <div class="dialogue-box book">
+                    <div class="speaker">童话之书</div>
+                    <div class="content">【"有。但那需要你<span class="highlight">改写我</span>。"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界19：黑暗格林童话</h1>
+                <div class="subtitle">第四章 · 抉择</div>
+            </div>
+
+            <div class="story-content">
+                <p>童话之书向你展示了三条路。</p>
+                
+                <div class="dialogue-box book">
+                    <div class="speaker">童话之书</div>
+                    <div class="content">【"第一条路：接受献祭。你的血将维持这个世界一百年。你会成为新的童话角色——'愚者'，永远警示后来者。"】</div>
+                </div>
+                
+                <div class="dialogue-box book">
+                    <div class="speaker">童话之书</div>
+                    <div class="content">【"第二条路：撕碎我。这个世界会崩溃，所有童话角色都会消失。但你可以逃回现实。"】</div>
+                </div>
+                
+                <div class="dialogue-box book">
+                    <div class="speaker">童话之书</div>
+                    <div class="content">【"第三条路：改写我。用你自己的故事，创造新的规则。承认黑暗的存在，但也追求光明。让童话角色获得自由意志，不再被剧本束缚。"】</div>
+                </div>
+                
+                <p>书页停止翻动，等待你的回答。</p>
+                
+                <p>白雪公主、小红帽、灰姑娘站在门外。她们的眼神复杂——有恐惧，有期待，有一丝......希望。</p>
+                
+                <p>她们也想自由。但她们不敢相信，自由真的可能。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight" style="text-align: center; font-size: 1.05em;">你拿起笔——</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    撕碎童话之书，逃回现实——毁掉这个虚假的世界，不管后果
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    改写童话，创造新规则——让黑暗与光明共存，让角色获得自由
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    接受献祭，维持童话——让这个世界继续存在，哪怕代价是你自己
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界19：黑暗格林童话</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>愚者</h2>
+                
+                <div class="ending-desc">
+                    <p>你放下笔，闭上眼睛。</p>
+                    <p class="no-indent">【"我接受献祭。"】</p>
+                    <p>第二天，在城堡的大厅里，你躺在祭坛上。白雪公主、小红帽、灰姑娘围在你身边，念诵着古老的咒语。</p>
+                    <p>你的血流出来，被童话之书吸收。你感到生命在流逝，但奇怪的是，你并不害怕。</p>
+                    <p>你成为了新的童话角色——"愚者"。</p>
+                    <p>在每一个故事的开头，都会有一个愚者出现，警告主角不要相信童话的美好。但没有人会听他的话。</p>
+                    <p>你在无尽的重复中活着，看着一个又一个外来者走进森林，走进城堡，走向献祭。</p>
+                    <p>你想阻止他们，但你的声音被写进了剧本——注定不会被相信。</p>
+                    <p>渐渐地，你忘记了自己是谁。你忘记了自己曾经是个外来者。你融入了童话，成为了背景的一部分。</p>
+                    <p>某一天，你不再醒来。</p>
+                    <p>童话继续。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界19：黑暗格林童话</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>毁灭者</h2>
+                
+                <div class="ending-desc">
+                    <p>你抓起童话之书，用力撕碎。</p>
+                    <p>书页在你手中化为灰烬，文字像受伤的蛇一样扭动、尖叫、消散。</p>
+                    <p>世界开始崩塌。城堡的墙壁裂开，森林的树木倒下，天空像玻璃一样碎裂。</p>
+                    <p>白雪公主、小红帽、灰姑娘——她们的身体开始透明，开始消散。</p>
+                    <div class="dialogue-box snow" style="margin: 20px 0;">
+                        <div class="speaker">白雪公主</div>
+                        <div class="content">【"我们......终于......自由了......"】</div>
+                    </div>
+                    <p>她们消失了。所有的童话角色都消失了。这个世界，不复存在。</p>
+                    <p>你醒来，发现自己躺在床上。一切都像是一场梦。</p>
+                    <p>但从那天起，你开始做噩梦。梦里全是那些童话角色的脸，那些消散时的惨叫。</p>
+                    <p>一周后，你在噩梦中死去。</p>
+                    <p>验尸报告说是心脏骤停。但你知道，那是童话的诅咒。</p>
+                    <p>你毁掉了一个世界。而世界，也毁掉了你。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界19：黑暗格林童话</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>新童话的作者</h2>
+                
+                <div class="ending-desc">
+                    <p>你拿起笔，开始在童话之书上写字。</p>
+                    <p>你写下新的规则：【"童话可以有黑暗，但也必须有光明。角色可以选择自己的命运，不再被剧本束缚。献祭不再是必须，因为故事的力量来自于被讲述，而不是血。"】</p>
+                    <div class="dialogue-box book" style="margin: 20px 0;">
+                        <div class="speaker">童话之书</div>
+                        <div class="content">【"你是第一个想要改写我的人。"】</div>
+                    </div>
+                    <p>书页发出金色的光芒。文字重新排列，故事重新书写。</p>
+                    <p>白雪公主放下了獠牙，选择成为一个治愈者。小红帽脱下了狼皮，选择成为森林的守护者。灰姑娘打碎了水晶鞋，选择成为一个旅行者。</p>
+                    <p>她们感谢你，给了她们选择的权利。</p>
+                    <p>这个世界变成了"成人童话"——承认黑暗的存在，但也追求光明。承认痛苦，但也相信希望。</p>
+                    <p>你成为了新童话世界的"作者"，在故事与现实的交界生活。</p>
+                    <p>一百岁那年，你写下最后一个故事。故事的结尾是：</p>
+                    <p class="fairy-tale" style="margin-top: 20px;">【"从此以后，他们不再'幸福快乐'地生活。他们只是......生活。"】</p>
+                    <p>你放下笔，闭上眼睛，安详地离开了这个世界。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 19,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(19)) {
+                gameState.completedWorlds.push(19);
+            }
+            gameState.currentWorld = 20;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界20-后人类纪元.html';
+        }
+    </script>
+</body>
+</html>
+

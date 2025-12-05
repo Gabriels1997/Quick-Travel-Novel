@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界14：维多利亚风云录 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 维多利亚工业主题 */
+        :root {
+            --bg-primary: #1a1815;
+            --bg-secondary: #221f1a;
+            --bg-card: rgba(255, 248, 235, 0.02);
+            --brass: #b8860b;
+            --brass-dim: #8b6914;
+            --coal: #2d2926;
+            --smoke: #6a6560;
+            --cream: #f5f0e6;
+            --blood: #8b0000;
+            --text-primary: #e5dfd5;
+            --text-secondary: #c5bfb5;
+            --text-dim: #756f65;
+            --danger: #8b0000;
+            /* 角色颜色 */
+            --father-color: #b8860b;
+            --father-bg: rgba(184, 134, 11, 0.1);
+            --father-border: rgba(184, 134, 11, 0.4);
+            --worker-color: #8b7355;
+            --worker-bg: rgba(139, 115, 85, 0.1);
+            --worker-border: rgba(139, 115, 85, 0.4);
+            --noble-color: #9370db;
+            --noble-bg: rgba(147, 112, 219, 0.08);
+            --noble-border: rgba(147, 112, 219, 0.3);
+        }
+        
+        body { 
+            font-family: "Georgia", "STKaiti", serif; 
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 2;
+        }
+        
+        /* 工业烟雾背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 30% 90%, rgba(184, 134, 11, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 10%, rgba(106, 101, 96, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--brass-dim);
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--brass);
+        }
+        .status-value.high { color: var(--brass); }
+        .status-value.mid { color: var(--smoke); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--brass-dim);
+            position: relative;
+        }
+        .scene-title::before {
+            content: '⚙';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            padding: 0 12px;
+            color: var(--brass);
+            font-size: 1.2em;
+        }
+        .scene-title h1 {
+            font-size: 1.45em;
+            color: var(--brass);
+            margin-bottom: 8px;
+            font-weight: 400;
+            letter-spacing: 2px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.85em;
+            font-style: italic;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--smoke);
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.2;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--brass);
+        }
+        .story-content .purple { color: var(--noble-color); }
+        .story-content .danger { color: var(--danger); }
+
+        /* 记忆碎片框 */
+        .memory-fragment {
+            margin: 32px 0;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(184, 134, 11, 0.06) 0%, rgba(139, 115, 85, 0.06) 100%);
+            border: 1px solid rgba(184, 134, 11, 0.3);
+            position: relative;
+        }
+        .memory-fragment::before {
+            content: '「记忆闪回」';
+            position: absolute;
+            top: -12px;
+            left: 24px;
+            background: var(--bg-primary);
+            color: var(--brass);
+            padding: 2px 16px;
+            font-size: 0.85em;
+        }
+        .memory-fragment .memory-content {
+            margin-top: 8px;
+            color: var(--cream);
+            font-style: italic;
+            line-height: 2.2;
+        }
+        .memory-fragment .memory-content p {
+            text-indent: 0;
+            margin-bottom: 16px;
+            color: var(--cream);
+        }
+        .memory-fragment .memory-fade {
+            text-align: center;
+            color: var(--text-dim);
+            margin: 24px 0 16px 0;
+            letter-spacing: 4px;
+        }
+        .memory-fragment .memory-return {
+            color: var(--text-secondary);
+            font-style: normal;
+        }
+        .memory-fragment .memory-return p {
+            color: var(--text-secondary);
+        }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 24px 0;
+            padding: 16px 20px;
+            border-left: 3px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 1.9;
+        }
+        
+        /* 养父 - 黄铜色 */
+        .dialogue-box.father {
+            background: var(--father-bg);
+            border-color: var(--father-border);
+        }
+        .dialogue-box.father .speaker { color: var(--father-color); }
+        .dialogue-box.father .content { color: #f0e8d5; }
+        
+        /* 工人领袖 - 土棕色 */
+        .dialogue-box.worker {
+            background: var(--worker-bg);
+            border-color: var(--worker-border);
+        }
+        .dialogue-box.worker .speaker { color: var(--worker-color); }
+        .dialogue-box.worker .content { color: #e8e0d5; }
+        
+        /* 贵族 - 紫色 */
+        .dialogue-box.noble {
+            background: var(--noble-bg);
+            border-color: var(--noble-border);
+        }
+        .dialogue-box.noble .speaker { color: var(--noble-color); }
+        .dialogue-box.noble .content { color: #e8e0f0; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--smoke);
+            color: var(--text-secondary);
+            font-size: 1.02em;
+            font-family: "Georgia", serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.7;
+        }
+        .choice-btn:hover {
+            border-color: var(--brass);
+            color: var(--brass);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--brass-dim);
+            color: var(--brass);
+            font-size: 1.05em;
+            font-family: "Georgia", serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+        .continue-btn:hover {
+            border-color: var(--brass);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--brass);
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--brass);
+            font-size: 1.4em;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+            font-weight: 400;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.2;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 18px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 24px 0;
+            padding: 16px;
+        }
+        .ending-panel .stability-change.positive { 
+            color: var(--brass);
+            background: rgba(184, 134, 11, 0.1);
+            border: 1px solid rgba(184, 134, 11, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--danger);
+            background: rgba(139, 0, 0, 0.1);
+            border: 1px solid rgba(139, 0, 0, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.25em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">14/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">场景</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：伦敦 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界14：维多利亚风云录</h1>
+                <div class="subtitle">第一章 · 雾都孤儿</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼睛。</p>
+                
+                <p>煤烟的气味。蒸汽机的轰鸣。马车在鹅卵石路面上颠簸的声音。你站在一座宏伟的宅邸门前，黄铜门环在晨雾中闪着暗淡的光。</p>
+                
+                <p>这是<span class="highlight">1867年的伦敦</span>。维多利亚女王统治下的大英帝国，工业革命的心脏，世界的中心。</p>
+                
+                <p>也是你的家。</p>
+                
+                <p>十五年前，你还是东区贫民窟的一个孤儿，在垃圾堆里翻找食物，在工厂的阴影下瑟瑟发抖。直到那一天，一个穿着黑色礼服的男人走进了孤儿院，指着你说：【"就是这个孩子。"】</p>
+                
+                <p>他叫<span class="highlight">埃德蒙·布莱克伍德</span>，伦敦最大的纺织厂主之一，没有子嗣，需要一个继承人。</p>
+                
+                <p>他收养了你。给你最好的教育，最好的衣服，最好的一切。他教你骑马，教你跳舞，教你如何在上流社会的舞会上谈笑风生。</p>
+                
+                <p>他从不夸奖你，但每当你取得成就，他的眼神里会闪过一丝......骄傲。</p>
+                
+                <p>你以为这就是你的人生。从贫民窟的孤儿，到布莱克伍德家族的继承人。一个完美的故事。</p>
+                
+                <p>直到今天。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：真相 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界14：维多利亚风云录</h1>
+                <div class="subtitle">第二章 · 血与煤</div>
+            </div>
+
+            <div class="story-content">
+                <p>一个工人找到了你。</p>
+                
+                <p>他叫托马斯，满脸煤灰，衣衫褴褛，但眼神中燃烧着某种坚定的光。他说他是工人联盟的领袖，他有话要告诉你——关于你的养父，关于布莱克伍德工厂的真相。</p>
+                
+                <div class="dialogue-box worker">
+                    <div class="speaker">托马斯</div>
+                    <div class="content">【"你知道布莱克伍德先生的工厂里有多少童工吗？你知道他们每天工作多少小时吗？你知道......有多少孩子死在那些机器下面吗？"】</div>
+                </div>
+                
+                <p>他把一叠文件递给你。工厂的记录，死亡证明，还有......一张泛黄的照片。</p>
+                
+                <p>照片上是一对年轻的夫妇，穿着破旧的工人服装，脸上带着疲惫但温柔的笑容。</p>
+                
+                <div class="dialogue-box worker">
+                    <div class="speaker">托马斯</div>
+                    <div class="content">【"这是你的亲生父母。他们都是布莱克伍德工厂的工人。你父亲死于机器事故，你母亲死于肺病——工厂里的煤尘让她的肺变成了黑色。"】</div>
+                </div>
+                
+                <p>你的手在发抖。</p>
+                
+                <div class="dialogue-box worker">
+                    <div class="speaker">托马斯</div>
+                    <div class="content">【"布莱克伍德先生收养你，不是因为善心。是因为愧疚，或者......是为了让自己心安。"】</div>
+                </div>
+                
+                <p>你看着那张照片，看着那两张陌生又熟悉的脸。你想起贫民窟的日子，想起饥饿和寒冷，想起......一双温暖的手，在你发烧的时候抚摸你的额头。</p>
+                
+                <p>那是母亲的手。你以为自己已经忘记了。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：对峙 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界14：维多利亚风云录</h1>
+                <div class="subtitle">第三章 · 父与子</div>
+            </div>
+
+            <div class="story-content">
+                <p>你走进养父的书房。</p>
+                
+                <p>他坐在壁炉前的皮椅上，手里握着一杯白兰地，火光在他苍老的脸上跳动。他看到你进来，没有说话，只是看着你，像是早就知道这一天会来。</p>
+                
+                <p>你把那张照片放在他面前。</p>
+                
+                <p>沉默。很长的沉默。</p>
+                
+                <div class="dialogue-box father">
+                    <div class="speaker">埃德蒙·布莱克伍德</div>
+                    <div class="content">【"......是的。我知道他们是谁。我知道他们是怎么死的。"】</div>
+                </div>
+                
+                <p>他放下酒杯，站起身，走到窗前。窗外是伦敦的夜景，烟囱林立，浓烟滚滚。</p>
+                
+                <div class="dialogue-box father">
+                    <div class="speaker">埃德蒙·布莱克伍德</div>
+                    <div class="content">【"这就是工业革命的代价。有人必须付出，才能让这个国家变得强大。我不是在为自己辩护，但......这就是现实。"】</div>
+                </div>
+                
+                <p>他转过身，看着你。他的眼神很复杂——有愧疚，有疲惫，还有某种......期待。</p>
+                
+                <div class="dialogue-box father">
+                    <div class="speaker">埃德蒙·布莱克伍德</div>
+                    <div class="content">【"我收养你，是因为我欠你父母一条命。但我养育你，是因为......<span class="highlight">你是我见过最有潜力的孩子</span>。"】</div>
+                </div>
+                
+                <!-- 记忆碎片：父亲的严厉 -->
+                <div class="memory-fragment">
+                    <div class="memory-content">
+                        <p>......一只大手按在你的肩膀上，很重。</p>
+                        <p>【"男人，要为自己的选择负责。"】</p>
+                        <p>你想起那个背影。宽阔的，沉默的。</p>
+                        <p>他从不夸奖你，只会在你犯错时皱眉。</p>
+                        <p>但每次你遇到困难，他总是第一个出现。</p>
+                        <p>高考前夜，他在你房间门口站了很久，最后只说了一句：</p>
+                        <p>【"别紧张，正常发挥就行。"】</p>
+                        <p>然后转身离开，脚步声很轻。</p>
+                    </div>
+                    <div class="memory-fade">· · · · · ·</div>
+                    <div class="memory-return">
+                        <p>你回过神来。</p>
+                        <p>养父正看着你，等待你的回答。</p>
+                        <p>他的眼神让你想起某个人。</p>
+                    </div>
+                </div>
+                
+                <div class="dialogue-box father">
+                    <div class="speaker">埃德蒙·布莱克伍德</div>
+                    <div class="content">【"现在，你知道了一切。你可以恨我，可以揭发我，可以做任何你想做的事。但无论你选择什么......<span class="highlight">要为自己的选择负责</span>。"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界14：维多利亚风云录</h1>
+                <div class="subtitle">第四章 · 抉择</div>
+            </div>
+
+            <div class="story-content">
+                <p>第二天，托马斯再次找到你。</p>
+                
+                <div class="dialogue-box worker">
+                    <div class="speaker">托马斯</div>
+                    <div class="content">【"我们计划罢工。如果你愿意从内部支持我们，提供工厂的账目和证据，我们就能推翻布莱克伍德，为所有死去的工人讨回公道。"】</div>
+                </div>
+                
+                <p>与此同时，贵族圈的朋友也来找你。</p>
+                
+                <div class="dialogue-box noble">
+                    <div class="speaker">贵族朋友</div>
+                    <div class="content">【"别傻了。阶级就是命运。你好不容易爬上来，难道要为了那些肮脏的工人放弃一切？举报工人领袖，向你父亲证明忠诚，你的地位就稳固了。"】</div>
+                </div>
+                
+                <p>你站在布莱克伍德宅邸的阳台上，看着远处的工厂烟囱。煤烟遮蔽了天空，把阳光变成了灰色。</p>
+                
+                <p>你想起贫民窟的日子，想起那些和你一样的孩子，想起他们在机器旁边工作，在煤尘中咳嗽，在饥饿和疲惫中慢慢死去。</p>
+                
+                <p>你也想起养父的眼神。那种复杂的、疲惫的、带着期待的眼神。</p>
+                
+                <p>他是罪人。但他也是......某种意义上的父亲。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight" style="text-align: center; font-size: 1.05em;">你做出了选择——</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    说服养父退休，接手工厂进行人道主义改革
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    揭发养父的罪行，但不参与工人革命
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    举报工人领袖，向养父证明忠诚
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界14：维多利亚风云录</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>良心的代价</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了揭发。</p>
+                    <p>你把工厂的账目、死亡记录、所有的证据都交给了政府。调查开始了，丑闻爆发了，整个伦敦都在谈论布莱克伍德工厂的罪行。</p>
+                    <p>养父被逮捕了。在法庭上，他看着你，眼神中没有愤怒，只有一种奇怪的......释然。</p>
+                    <div class="dialogue-box father" style="margin: 16px 0;">
+                        <div class="speaker">埃德蒙·布莱克伍德</div>
+                        <div class="content">【"你做了对的事。也许......这就是我收养你的意义。"】</div>
+                    </div>
+                    <p>他被判入狱，工厂被关闭，工人们失业了。你失去了一切——财产、地位、上流社会的朋友。你回到了贫民窟，从零开始。</p>
+                    <p>但你的良心是清白的。</p>
+                    <p>三十年后，你在一间简陋的公寓里因病去世。你没有钱，没有名望，但你有一样东西——安宁。</p>
+                    <p>临终前，你想起养父在法庭上的眼神，想起他说的那句话：【"要为自己的选择负责。"】</p>
+                    <p>你做到了。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界14：维多利亚风云录</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>叛徒</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了忠诚。</p>
+                    <p>你把托马斯的计划告诉了养父。当晚，警察冲进了工人联盟的秘密据点，逮捕了所有人。托马斯被判处流放，其他人被送进了监狱。</p>
+                    <p>罢工被镇压了。工厂继续运转，机器继续轰鸣，童工继续在煤尘中咳嗽。</p>
+                    <p>养父很满意。他在遗嘱中把一切都留给了你——工厂、宅邸、所有的财产。你成为了新的布莱克伍德先生，伦敦最有权势的工厂主之一。</p>
+                    <p>但工人们恨你。</p>
+                    <p>他们叫你"叛徒"，叫你"刽子手的儿子"。每当你走进工厂，他们的眼神都像刀子一样刺向你。</p>
+                    <p>三个月后的一个夜晚，你在巡视工厂时，一个工人从阴影中冲出来。你看到了他手中的刀，看到了他眼中的仇恨。</p>
+                    <p>你想起托马斯被带走时的眼神。你想起那些死在机器下的孩子。你想起......你的亲生父母。</p>
+                    <p>刀刺入你的胸口时，你几乎感到了一丝解脱。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界14：维多利亚风云录</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>工人的贵族</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了改变。</p>
+                    <p>你没有揭发养父，也没有背叛工人。你选择了最难的那条路——说服养父退休，让你来接手工厂。</p>
+                    <p>谈判持续了整整一个月。你和养父争吵，和解，再争吵，再和解。你告诉他，时代在变，如果不改革，工厂迟早会被愤怒的工人烧毁。</p>
+                    <p>最终，他同意了。</p>
+                    <div class="dialogue-box father" style="margin: 16px 0;">
+                        <div class="speaker">埃德蒙·布莱克伍德</div>
+                        <div class="content">【"也许你是对的。我太执着于利润了。去吧，用你的方式经营它。"】</div>
+                    </div>
+                    <p>你接手了工厂。你缩短了工时，提高了工资，禁止雇佣童工，改善了工作环境。利润降低了，但工人们的眼神变了——从仇恨变成了尊敬。</p>
+                    <p>托马斯成为了你的合作伙伴。你们一起推动劳工法案，一起为工人争取权益。布莱克伍德工厂成为了改革的典范，被称为"人道主义工厂"。</p>
+                    <p>养父在三年后去世。临终前，他握着你的手，说：</p>
+                    <div class="dialogue-box father" style="margin: 16px 0;">
+                        <div class="speaker">埃德蒙·布莱克伍德</div>
+                        <div class="content">【"我为你骄傲。"】</div>
+                    </div>
+                    <p>你用一生推动工业革命的人道化。人们叫你"工人的贵族"。</p>
+                    <p>七十五岁那年，你在工人和贵族的共同致敬中离世。葬礼上，工厂的汽笛鸣响了整整一分钟。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 14,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(14)) {
+                gameState.completedWorlds.push(14);
+            }
+            gameState.currentWorld = 15;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界15-时间循环囚笼.html';
+        }
+    </script>
+</body>
+</html>
+

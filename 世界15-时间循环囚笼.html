@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界15：时间循环囚笼 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 时间/循环主题 */
+        :root {
+            --bg-primary: #0f1215;
+            --bg-secondary: #151a1e;
+            --bg-card: rgba(255, 255, 255, 0.02);
+            --time-blue: #4a90a4;
+            --time-glow: #6ab0c4;
+            --loop-gold: #c4a060;
+            --dawn: #e8c8a8;
+            --dusk: #6a5a7a;
+            --text-primary: #d8e0e8;
+            --text-secondary: #a8b8c8;
+            --text-dim: #586878;
+            --danger: #a04050;
+            /* 角色颜色 */
+            --guardian-color: #6ab0c4;
+            --guardian-bg: rgba(106, 176, 196, 0.1);
+            --guardian-border: rgba(106, 176, 196, 0.4);
+            --love-color: #e8a8b8;
+            --love-bg: rgba(232, 168, 184, 0.1);
+            --love-border: rgba(232, 168, 184, 0.4);
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif; 
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 2;
+        }
+        
+        /* 时间流动背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 50% 0%, rgba(106, 176, 196, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 100%, rgba(196, 160, 96, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--time-blue);
+            border-radius: 4px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        .status-bar::after {
+            content: '循环次数: 1000';
+            position: absolute;
+            bottom: -18px;
+            right: 20px;
+            font-size: 0.75em;
+            color: var(--loop-gold);
+            letter-spacing: 1px;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--time-blue);
+        }
+        .status-value.high { color: var(--time-glow); }
+        .status-value.mid { color: var(--loop-gold); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--time-blue);
+            border-radius: 4px;
+            position: relative;
+        }
+        .scene-title::before {
+            content: '∞';
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            padding: 0 16px;
+            color: var(--time-glow);
+            font-size: 1.4em;
+        }
+        .scene-title h1 {
+            font-size: 1.45em;
+            color: var(--time-glow);
+            margin-bottom: 8px;
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.85em;
+            font-style: italic;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--text-dim);
+            border-radius: 4px;
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.2;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--time-glow);
+        }
+        .story-content .gold { color: var(--loop-gold); }
+        .story-content .love { color: var(--love-color); }
+        .story-content .danger { color: var(--danger); }
+        
+        /* 循环计数 */
+        .loop-count {
+            display: block;
+            text-align: center;
+            color: var(--loop-gold);
+            font-size: 0.9em;
+            letter-spacing: 2px;
+            margin: 20px 0;
+            padding: 12px;
+            border: 1px dashed var(--loop-gold);
+            background: rgba(196, 160, 96, 0.05);
+        }
+
+        /* 记忆碎片框 */
+        .memory-fragment {
+            margin: 32px 0;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(106, 176, 196, 0.06) 0%, rgba(232, 168, 184, 0.06) 100%);
+            border: 1px solid rgba(106, 176, 196, 0.3);
+            border-radius: 4px;
+            position: relative;
+        }
+        .memory-fragment::before {
+            content: '「记忆闪回」';
+            position: absolute;
+            top: -12px;
+            left: 24px;
+            background: var(--bg-primary);
+            color: var(--time-glow);
+            padding: 2px 16px;
+            font-size: 0.85em;
+            border-radius: 2px;
+        }
+        .memory-fragment .memory-content {
+            margin-top: 8px;
+            color: var(--dawn);
+            font-style: italic;
+            line-height: 2.2;
+        }
+        .memory-fragment .memory-content p {
+            text-indent: 0;
+            margin-bottom: 16px;
+            color: var(--dawn);
+        }
+        .memory-fragment .memory-fade {
+            text-align: center;
+            color: var(--text-dim);
+            margin: 24px 0 16px 0;
+            letter-spacing: 4px;
+        }
+        .memory-fragment .memory-return {
+            color: var(--text-secondary);
+            font-style: normal;
+        }
+        .memory-fragment .memory-return p {
+            color: var(--text-secondary);
+        }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 24px 0;
+            padding: 16px 20px;
+            border-radius: 4px;
+            border-left: 3px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 1.9;
+        }
+        
+        /* 时间守护者 - 蓝色 */
+        .dialogue-box.guardian {
+            background: var(--guardian-bg);
+            border-color: var(--guardian-border);
+        }
+        .dialogue-box.guardian .speaker { color: var(--guardian-color); }
+        .dialogue-box.guardian .content { color: #d0e8f0; }
+        
+        /* 爱人 - 粉色 */
+        .dialogue-box.love {
+            background: var(--love-bg);
+            border-color: var(--love-border);
+        }
+        .dialogue-box.love .speaker { color: var(--love-color); }
+        .dialogue-box.love .content { color: #f0e0e8; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--text-dim);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 1.02em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.7;
+        }
+        .choice-btn:hover {
+            border-color: var(--time-glow);
+            color: var(--time-glow);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--time-blue);
+            border-radius: 4px;
+            color: var(--time-glow);
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+        .continue-btn:hover {
+            border-color: var(--time-glow);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--time-glow);
+            border-radius: 4px;
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--time-glow);
+            font-size: 1.4em;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.2;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 18px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 24px 0;
+            padding: 16px;
+            border-radius: 4px;
+        }
+        .ending-panel .stability-change.positive { 
+            color: var(--time-glow);
+            background: rgba(106, 176, 196, 0.1);
+            border: 1px solid rgba(106, 176, 196, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--danger);
+            background: rgba(160, 64, 80, 0.1);
+            border: 1px solid rgba(160, 64, 80, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.25em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">15/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">场景</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：循环 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界15：时间循环囚笼</h1>
+                <div class="subtitle">第一章 · 又是这一天</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼睛。</p>
+                
+                <p>阳光从窗帘的缝隙中透进来，在天花板上画出熟悉的光斑。闹钟显示7:15。窗外传来鸟鸣声，是同一只鸟，唱着同一首歌。</p>
+                
+                <span class="loop-count">第 1000 次循环</span>
+                
+                <p>你知道接下来会发生什么。</p>
+                
+                <p>7:30，你会起床。8:00，你会吃早餐。9:00，你会出门。下午3:47，那辆大巴会在盘山公路上失控，坠入悬崖。</p>
+                
+                <p>十二个人会死。包括<span class="love">她</span>。</p>
+                
+                <p>你已经尝试了999次。你试过阻止她上车，试过提前报警，试过亲自开车送她，试过破坏大巴的刹车让它无法发动。每一次，命运都会找到另一条路，让她死在那个下午。</p>
+                
+                <p>历史无法改变。这是你999次循环后得出的结论。</p>
+                
+                <!-- 记忆碎片：雨后的午觉 -->
+                <div class="memory-fragment">
+                    <div class="memory-content">
+                        <p>......雨声渐渐停了。</p>
+                        <p>窗外是洗过一样的天空。</p>
+                        <p>你想起那些午后。大学宿舍，下铺的床。</p>
+                        <p>室友们都出去了，只有你一个人。</p>
+                        <p>雨后的空气很凉，带着泥土的味道。</p>
+                        <p>你躺在床上，听着远处的蝉鸣，慢慢睡着。</p>
+                        <p>梦里什么都没有，只有无边的宁静。</p>
+                        <p>醒来时，阳光已经斜了。</p>
+                        <p>你躺着发呆，不想起床，不想做任何事。</p>
+                        <p>那种空白的幸福，后来再也没有过。</p>
+                    </div>
+                    <div class="memory-fade">· · · · · ·</div>
+                    <div class="memory-return">
+                        <p>你回过神来。</p>
+                        <p>又是同一天。又是同样的开始。</p>
+                        <p>但你突然不那么烦躁了。</p>
+                    </div>
+                </div>
+                
+                <p>你躺在床上，看着天花板，想着那些重复了一千次的细节。她醒来时揉眼睛的样子，她喝咖啡时皱眉的表情，她出门前回头对你微笑的瞬间。</p>
+                
+                <p>每一次循环，她都会对你微笑。哪怕你已经变得陌生，哪怕你的眼神里满是绝望。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：守护者 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界15：时间循环囚笼</h1>
+                <div class="subtitle">第二章 · 时间守护者</div>
+            </div>
+
+            <div class="story-content">
+                <p>他出现在你的房间里。</p>
+                
+                <p>没有任何预兆，没有任何声音。前一秒房间里只有你，后一秒他就站在窗边，背对着阳光，脸隐藏在阴影中。</p>
+                
+                <p>他穿着一件灰色的长袍，像是某种古老的僧侣，又像是某种超越时间的存在。</p>
+                
+                <div class="dialogue-box guardian">
+                    <div class="speaker">时间守护者</div>
+                    <div class="content">【"一千次了。你是我见过最执着的人。"】</div>
+                </div>
+                
+                <p>他的声音很平静，像是流水，像是风，像是时间本身。</p>
+                
+                <div class="dialogue-box guardian">
+                    <div class="speaker">时间守护者</div>
+                    <div class="content">【"但你应该已经明白了。<span class="highlight">宿命无法改变</span>。这一天注定会发生，这些人注定会死。你的抗争，毫无意义。"】</div>
+                </div>
+                
+                <p>你看着他，没有说话。你已经太累了，累得连愤怒的力气都没有。</p>
+                
+                <div class="dialogue-box guardian">
+                    <div class="speaker">时间守护者</div>
+                    <div class="content">【"我可以给你一个选择。我可以抹除你的记忆，让你回到第一次循环。你不会再记得任何事，不会再承受这种痛苦。你会和她一起，在那场意外中离去。"】</div>
+                </div>
+                
+                <p>他顿了顿。</p>
+                
+                <div class="dialogue-box guardian">
+                    <div class="speaker">时间守护者</div>
+                    <div class="content">【"或者，你可以继续循环。永远。"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：她 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界15：时间循环囚笼</h1>
+                <div class="subtitle">第三章 · 微笑</div>
+            </div>
+
+            <div class="story-content">
+                <p>你没有立刻回答。你走出房间，走到客厅。</p>
+                
+                <p>她在那里。</p>
+                
+                <p>她站在窗边，阳光洒在她的头发上，像是一层金色的光晕。她正在浇花——那盆她养了三年的绿萝，每天早上都会浇一次水。</p>
+                
+                <p>她听到脚步声，转过头来，对你微笑。</p>
+                
+                <div class="dialogue-box love">
+                    <div class="speaker">她</div>
+                    <div class="content">【"早安。今天天气真好，要不要一起出去走走？"】</div>
+                </div>
+                
+                <p>同样的话。她已经说了一千次。但每一次，她的笑容都是真的。</p>
+                
+                <p>你看着她，想起第一次循环时的自己。那时候你还不知道会发生什么，你只是普通地度过了这一天，然后在下午接到了电话。</p>
+                
+                <p>从那以后，你再也没有普通地度过任何一天。</p>
+                
+                <p>但她......她每一天都是普通的，幸福的，完整的。对她来说，这一天只会发生一次。</p>
+                
+                <div class="dialogue-box love">
+                    <div class="speaker">她</div>
+                    <div class="content">【"怎么了？你看起来很累。"】</div>
+                </div>
+                
+                <p>她走过来，伸手摸了摸你的脸。她的手很温暖。</p>
+                
+                <div class="dialogue-box love">
+                    <div class="speaker">她</div>
+                    <div class="content">【"不管发生什么，我都在这里。"】</div>
+                </div>
+                
+                <p>她不知道自己说了什么。但你知道。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界15：时间循环囚笼</h1>
+                <div class="subtitle">第四章 · 抉择</div>
+            </div>
+
+            <div class="story-content">
+                <p>时间守护者站在你身后，等待着你的回答。</p>
+                
+                <div class="dialogue-box guardian">
+                    <div class="speaker">时间守护者</div>
+                    <div class="content">【"你已经尝试了一切。阻止、改变、逃避......都没有用。现在，你只剩下两个选择：忘记，或者永恒。"】</div>
+                </div>
+                
+                <p>你看着她的背影。她已经转回去继续浇花了，哼着一首你听了一千遍的歌。</p>
+                
+                <p>你想起那些循环。第一次的绝望，第一百次的愤怒，第五百次的麻木，第九百次的疲惫。</p>
+                
+                <p>但你也想起了别的东西。</p>
+                
+                <p>你想起她每天早上的微笑，想起她喝咖啡时皱眉的样子，想起她浇花时哼的歌。你想起那些你从未注意过的细节——她睫毛的弧度，她笑起来时眼角的皱纹，她说话时轻微的鼻音。</p>
+                
+                <p>一千次循环，让你比任何人都更了解她。</p>
+                
+                <div class="dialogue-box guardian">
+                    <div class="speaker">时间守护者</div>
+                    <div class="content">【"你在想什么？"】</div>
+                </div>
+                
+                <p>你转过身，看着他。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight" style="text-align: center; font-size: 1.05em;">你做出了选择——</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    用极端手段打破循环，哪怕摧毁一切
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    接受无法改变，但选择珍惜每一次重复
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    选择忘记，回到第一次循环，和她一起离去
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界15：时间循环囚笼</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>遗忘</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了忘记。</p>
+                    <p>时间守护者点了点头，伸出手，轻轻触碰你的额头。</p>
+                    <div class="dialogue-box guardian" style="margin: 16px 0;">
+                        <div class="speaker">时间守护者</div>
+                        <div class="content">【"也许这是最好的选择。至少，你不用再承受这种痛苦。"】</div>
+                    </div>
+                    <p>光芒闪过。你感到记忆像沙子一样从指缝间流走——一千次循环，一千次尝试，一千次失败。全部消失了。</p>
+                    <p>你睁开眼睛。</p>
+                    <p>阳光从窗帘的缝隙中透进来。闹钟显示7:15。窗外传来鸟鸣声。</p>
+                    <p>这是普通的一天。</p>
+                    <p>她在客厅浇花，转过头来对你微笑。你走过去，抱住她，告诉她你爱她。她笑着说你今天怎么这么肉麻。</p>
+                    <p>下午3:47，大巴在盘山公路上失控。你们坐在最后一排，手紧紧握在一起。</p>
+                    <p>最后一刻，你看着她的眼睛，她也看着你。</p>
+                    <p>你不记得任何事了。但在那一瞬间，你感到一种奇怪的......安宁。</p>
+                    <p>像是某种很久以前的梦。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界15：时间循环囚笼</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>破碎</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了毁灭。</p>
+                    <p>如果无法改变命运，那就摧毁命运本身。</p>
+                    <p>你在大巴出发前，在车底安装了炸弹。如果它注定要坠崖，那就让它在出发前爆炸。至少，你可以控制死亡的方式。</p>
+                    <p>爆炸发生在上午10:00。大巴还停在车站，十二个人正在上车。</p>
+                    <p>火光冲天。尖叫声四起。</p>
+                    <p>循环......停止了。</p>
+                    <p>时间守护者出现在你面前，他的表情第一次有了变化——是悲伤。</p>
+                    <div class="dialogue-box guardian" style="margin: 16px 0;">
+                        <div class="speaker">时间守护者</div>
+                        <div class="content">【"你打破了规则。但你也毁掉了一切。"】</div>
+                    </div>
+                    <p>你低头看着自己的手。它们在颤抖，沾满了鲜血——不是真实的血，而是某种更深的东西。</p>
+                    <p>世界开始崩塌。天空裂开，大地碎裂，时间本身变成了无数闪烁的碎片。</p>
+                    <p>你被困在这些碎片之间，永远。</p>
+                    <p>每一个碎片里，都是她的脸。她看着你，眼神中满是不解和恐惧。</p>
+                    <p>你想要尖叫，但没有声音。你想要逃跑，但没有方向。</p>
+                    <p>这就是永恒。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界15：时间循环囚笼</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>永恒的当下</h2>
+                
+                <div class="ending-desc">
+                    <p>你转过身，看着时间守护者。</p>
+                    <p class="no-indent">【"我不想忘记。我也不想打破循环。"】</p>
+                    <p>他看着你，眼神中闪过一丝......好奇。</p>
+                    <p class="no-indent">【"我想留在这里。和她在一起。哪怕是同一天，哪怕是一千次，一万次。"】</p>
+                    <p>你看向她的背影。她还在浇花，哼着那首歌。</p>
+                    <p class="no-indent">【"我无法改变结局。但我可以改变过程。我可以让每一天都变得完美。我可以记住她的每一个微笑，每一句话，每一个眼神。"】</p>
+                    <p>时间守护者沉默了很久。然后，他笑了。</p>
+                    <div class="dialogue-box guardian" style="margin: 16px 0;">
+                        <div class="speaker">时间守护者</div>
+                        <div class="content">【"你找到了我没想到的答案。"】</div>
+                    </div>
+                    <p>从那以后，你不再试图改变任何事。你只是珍惜每一天。</p>
+                    <p>你会在早上亲吻她的额头，会在中午陪她散步，会在下午告诉她你有多爱她。每一次循环，你都会发现新的细节——她睡觉时翻身的方向，她生气时嘴唇的弧度，她开心时眼睛里的光。</p>
+                    <p>一万次循环后，你在某个清晨悟道了。</p>
+                    <p>永恒的当下，也是一种幸福。</p>
+                    <p>时间守护者最后一次出现，授予你超越时间的力量。你可以选择离开，去往任何时间、任何地点。</p>
+                    <p>但你选择留下。</p>
+                    <p>你停留在最美好的那一刻——她转过头来，阳光洒在她的头发上，她对你微笑。</p>
+                    <p>永远。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 15,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(15)) {
+                gameState.completedWorlds.push(15);
+            }
+            gameState.currentWorld = 16;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界16-江湖不归路.html';
+        }
+    </script>
+</body>
+</html>
+

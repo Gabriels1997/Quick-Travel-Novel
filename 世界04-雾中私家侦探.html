@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界04：雾中私家侦探 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 黑色电影风格 */
+        :root {
+            --bg-primary: #0d0d0d;
+            --bg-secondary: #1a1a1a;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --gold: #D4AF37;
+            --sepia: #d4a574;
+            --sepia-light: #e8c9a0;
+            --fog: #8b9dc3;
+            --brown: #5c4a3d;
+            --text-primary: #e8e8e8;
+            --text-secondary: #b8b8b8;
+            --text-dim: #686868;
+            --danger: #8b0000;
+            /* 角色颜色 */
+            --witness-color: #8b9dc3;
+            --witness-bg: rgba(139, 157, 195, 0.1);
+            --witness-border: rgba(139, 157, 195, 0.4);
+            --son-color: #cd5c5c;
+            --son-bg: rgba(205, 92, 92, 0.1);
+            --son-border: rgba(205, 92, 92, 0.4);
+            --sister-color: #dda0dd;
+            --sister-bg: rgba(221, 160, 221, 0.1);
+            --sister-border: rgba(221, 160, 221, 0.4);
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif; 
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 8px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--gold);
+        }
+        .status-value.high { color: #27ae60; }
+        .status-value.mid { color: var(--gold); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .scene-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--sepia) 0%, var(--fog) 50%, var(--sepia) 100%);
+        }
+        .scene-title h1 {
+            font-size: 1.6em;
+            color: var(--sepia);
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.2;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--sepia-light);
+            font-weight: 600;
+        }
+        .story-content .fog {
+            color: var(--fog);
+        }
+        .story-content .danger { color: var(--danger); }
+
+        /* 信息框 - 档案风格 */
+        .info-box {
+            background: rgba(212, 165, 116, 0.05);
+            border: 1px solid var(--brown);
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+            color: var(--sepia-light);
+            text-indent: 0;
+            font-size: 0.95em;
+            line-height: 1.8;
+            font-family: "Courier New", monospace;
+        }
+        .info-box .title {
+            color: var(--sepia);
+            font-weight: 600;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--brown);
+            padding-bottom: 8px;
+        }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 24px 0;
+            padding: 16px 20px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 1.8;
+        }
+        
+        /* 目击证人老头 - 雾蓝色 */
+        .dialogue-box.witness {
+            background: var(--witness-bg);
+            border-color: var(--witness-border);
+        }
+        .dialogue-box.witness .speaker { color: var(--witness-color); }
+        .dialogue-box.witness .content { color: #d4dff7; }
+        
+        /* 儿子 - 暗红色 */
+        .dialogue-box.son {
+            background: var(--son-bg);
+            border-color: var(--son-border);
+        }
+        .dialogue-box.son .speaker { color: var(--son-color); }
+        .dialogue-box.son .content { color: #f5d5d5; }
+        
+        /* 妹妹 - 淡紫色 */
+        .dialogue-box.sister {
+            background: var(--sister-bg);
+            border-color: var(--sister-border);
+        }
+        .dialogue-box.sister .speaker { color: var(--sister-color); }
+        .dialogue-box.sister .content { color: #f5e6f5; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border: 2px solid var(--brown);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.6;
+        }
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--sepia);
+            color: var(--sepia);
+            box-shadow: 0 6px 20px rgba(212, 165, 116, 0.2);
+        }
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border: 2px solid var(--brown);
+            border-radius: 8px;
+            color: var(--sepia);
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--sepia);
+            box-shadow: 0 6px 20px rgba(212, 165, 116, 0.2);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 2px solid var(--sepia);
+            border-radius: 16px;
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--sepia);
+            font-size: 1.6em;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.2;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 16px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 24px 0;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        .ending-panel .stability-change.positive { 
+            color: #27ae60;
+            background: rgba(39, 174, 96, 0.1);
+            border: 1px solid rgba(39, 174, 96, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: #cd5c5c;
+            background: rgba(205, 92, 92, 0.1);
+            border: 1px solid rgba(205, 92, 92, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.4em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">04/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">场景</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：委托 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界04：雾中私家侦探</h1>
+                <div class="subtitle">Scene 1 · 雾夜来客</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼。</p>
+                
+                <p>办公室里弥漫着陈年威士忌和廉价香烟的味道。百叶窗把街灯切成一条条惨白的光，落在满是烟蒂的桌面上。窗外的雾浓得像牛奶，连对面楼的霓虹灯都变成了一团模糊的红。</p>
+                
+                <p>墙上的挂历写着：<span class="highlight">1940年，洛杉矶</span>。</p>
+                
+                <p>你是个私家侦探。在这座城市里，这意味着你见过太多不该见的东西，知道太多不该知道的秘密。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>门开了。进来的是个年轻女人，穿着黑色丧服，眼眶红得像被揍过。她攥着手帕的样子，像是攥着最后一根救命稻草。</p>
+                
+                <div class="dialogue-box sister">
+                    <div class="speaker">玛丽</div>
+                    <div class="content">【"你是侦探？我需要......我需要你的帮助。"】</div>
+                </div>
+                
+                <p>她叫玛丽。她姐姐艾琳被指控杀了富豪理查德·哈蒙德，警察已经把她关进了牢里。</p>
+                
+                <div class="dialogue-box sister">
+                    <div class="speaker">玛丽</div>
+                    <div class="content">【"我姐姐是他的情人，但她不是凶手。她不可能是。"】</div>
+                </div>
+                
+                <p>她把一叠钞票拍在桌上。钱不多，但对一个打字员来说，这大概是全部身家了。</p>
+                
+                <div class="dialogue-box sister">
+                    <div class="speaker">玛丽</div>
+                    <div class="content">【"她还有个十岁的女儿。那孩子不能没有妈妈。"】</div>
+                </div>
+                
+                <p>你点了根烟。在这行干久了，会学到一件事：每个走进这扇门的人，都带着一个他们以为自己想知道答案的问题。但真相这东西，就像洛杉矶的雾——等你真的看清了，往往希望自己从没睁开过眼。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：调查 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界04：雾中私家侦探</h1>
+                <div class="subtitle">Scene 2 · 迷雾中的线索</div>
+            </div>
+
+            <div class="story-content">
+                <p>你接了这单活。</p>
+                
+                <p>理查德·哈蒙德，这城里数得着的有钱人。三天前脑袋里多了颗子弹，死在自己书房的波斯地毯上。警察在现场找到艾琳的手帕和一封情书，于是案子就这么结了。警察喜欢简单的故事，有钱人的情妇杀了有钱人，多么经典的戏码。</p>
+                
+                <p>但你不喜欢。这故事太干净了，干净得像是有人特意打扫过。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>你在城里转了三天。问了该问的人，看了该看的地方。雾一直没散，像是老天爷也想藏点什么。</p>
+                
+                <p>第三天晚上，在码头边一家烂酒吧里，你遇到了一个老头。他坐在角落，面前放着杯威士忌，看起来像是在这儿坐了一辈子。</p>
+                
+                <div class="dialogue-box witness">
+                    <div class="speaker">老人</div>
+                    <div class="content">【"你就是那个侦探。"】</div>
+                </div>
+                
+                <p>不是问句。他说话的语气，像是早就知道我会来。</p>
+                
+                <div class="dialogue-box witness">
+                    <div class="speaker">老人</div>
+                    <div class="content">【"案发那晚，我看见一个年轻男人从哈蒙德家后门出来。不是女人。是男人。"】</div>
+                </div>
+                
+                <p>他喝了口酒，目光穿过我，看向窗外的雾。</p>
+                
+                <div class="dialogue-box witness">
+                    <div class="speaker">老人</div>
+                    <div class="content">【"<span class="highlight">真相这东西，总是藏在人们最不想看的地方。</span>"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：真相 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界04：雾中私家侦探</h1>
+                <div class="subtitle">Scene 3 · 真凶</div>
+            </div>
+
+            <div class="story-content">
+                <p>线索把你带到了城郊一栋小房子前。</p>
+                
+                <p>住在里面的是小理查德·哈蒙德，死者的儿子。他有个温柔的妻子，两个还在学走路的女儿，和一双见过地狱的眼睛。</p>
+                
+                <div class="info-box">
+                    <div class="title">【案件档案】</div>
+                    死者：理查德·哈蒙德，58岁<br>
+                    嫌疑人：艾琳·格雷，32岁（已逮捕）<br>
+                    真凶：小理查德·哈蒙德，28岁<br>
+                    动机：长年遭受虐待，绝望反击<br>
+                    证据：目击证词，弹道分析，不在场证明漏洞<br>
+                    <span style="color: #5a4a3a; font-size: 0.85em;">档案编号：CSR-1947-042</span>
+                </div>
+                
+                <p>你把知道的事情摊开。他听完，脸上的表情像是被人扒光了衣服扔在大街上。</p>
+                
+                <div class="dialogue-box son">
+                    <div class="speaker">小理查德</div>
+                    <div class="content">【"你不知道他对我做过什么。从我记事起，他就......那天晚上他又动手了，我只是想让他停下来......"】</div>
+                </div>
+                
+                <p>他的声音碎了，但只碎了一秒。然后那双眼睛变得像石头一样硬。</p>
+                
+                <div class="dialogue-box son">
+                    <div class="speaker">小理查德</div>
+                    <div class="content">【"你要是敢说出去，我就杀了她们，然后杀了自己。"】</div>
+                </div>
+                
+                <p>他说的是他妻子和女儿。你看着他的眼睛，知道他不是在吓唬人。有些人被逼到绝路上，就会变成什么都敢做的疯子。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界04：雾中私家侦探</h1>
+                <div class="subtitle">Scene 4 · 抉择时刻</div>
+            </div>
+
+            <div class="story-content">
+                <p>你站在街上，雾把一切都裹成了灰白色。</p>
+                
+                <p>口袋里装着能送一个人上电椅的证据。问题是，用了它，可能会有三条无辜的命跟着陪葬。不用它，另一个无辜的女人就得去死，留下一个十岁的孤儿。</p>
+                
+                <p>这就是这行的规矩：你以为自己是在找真相，到头来发现真相只是另一个更大的麻烦。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>那老头不知什么时候站到了你旁边。他看着雾，像是在看一个老朋友。</p>
+                
+                <div class="dialogue-box witness">
+                    <div class="speaker">老人</div>
+                    <div class="content">【"真相和正义，在这座城市里从来就不是一回事。"】</div>
+                </div>
+                
+                <p>他没再说话。雾越来越浓，浓得几乎能把人吞掉。</p>
+                
+                <p class="fog" style="text-align: center; font-size: 1.1em; margin: 32px 0;">两个家庭，一个选择。</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    挖出老哈蒙德虐待儿子的证据，说服小理查德自首
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    把罪名栽给死者的助手——反正死人不会喊冤
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    把证据交给警察，让法律来收拾这个烂摊子
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界04：雾中私家侦探</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>法律的裁决</h2>
+                
+                <div class="ending-desc">
+                    <p>你把证据交给了警察。</p>
+                    <p>艾琳出来了。小理查德进去了。</p>
+                    <p>但警察还没敲开门，枪声就响了。三声。然后是第四声。</p>
+                    <p>他说到做到了。他妻子，两个女儿，还有他自己。四具尸体躺在那栋小房子的地板上，血渗进了地毯里。</p>
+                    <p>你站在警戒线外抽烟。雾很大，大得正好可以挡住你的脸。</p>
+                    <p>艾琳自由了。但你这辈子再没睡过一个好觉。</p>
+                    <p>二十年后的一个雾夜，你的心脏决定罢工了。你倒在办公室的地板上，最后看见的是桌上那张小女孩的照片。</p>
+                    <p>她笑得很开心。那时候她还不知道自己会变成孤儿。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界04：雾中私家侦探</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>雾中的谎言</h2>
+                
+                <div class="ending-desc">
+                    <p>你伪造了证据。把罪名扣在老哈蒙德那个已经死了的助手头上。</p>
+                    <p>艾琳出来了。小理查德继续过他的日子。一个死人背上了杀人犯的名声。</p>
+                    <p>你告诉自己这是最好的结果。活着的人都保住了。至于那个死人——死人不会抗议。</p>
+                    <p>但每个晚上，你都会梦见那个助手。他有老婆，有孩子。他们永远不会知道真相。</p>
+                    <p>十年后，玛丽不知怎么发现了。她没报警，只是站在你办公室门口，看了你很久。</p>
+                    <div class="dialogue-box sister" style="margin: 16px 0;">
+                        <div class="speaker">玛丽</div>
+                        <div class="content">【"我姐姐是清白的。但你呢？"】</div>
+                    </div>
+                    <p>她走了。你继续喝你的威士忌。</p>
+                    <p>十五年后，一辆卡车在雾里撞上了你的车。你死前想起那个老头说的话：真相藏在人们最不想看的地方。</p>
+                    <p>他说得对。你这辈子都没敢照镜子。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界04：雾中私家侦探</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>雾散天晴</h2>
+                
+                <div class="ending-desc">
+                    <p>你花了三个月。</p>
+                    <p>医院的旧档案，邻居的证词，小理查德童年的日记——你把老哈蒙德干过的那些事一件件挖了出来。那个体面的富豪，背地里是个打儿子打到骨折的畜生。</p>
+                    <p>你带着这些东西去找小理查德。</p>
+                    <p class="no-indent">【"自首吧。我帮你打正当防卫。你老婆孩子还在等你回家。"】</p>
+                    <p>他看着那些证据，哭了。哭完了，跟你走进了警局。</p>
+                    <p>案子上了报纸头条。艾琳放了，小理查德判了七年——考虑到他老子干的那些事，这算轻的。他妻子每周都去探监，带着两个女儿。</p>
+                    <p>走出法院那天，你在台阶上点了根烟。雾散了，太阳出来了。</p>
+                    <p>那个老头站在街角，冲你点了点头。然后他转身走进一条小巷，就像从没存在过一样。</p>
+                    <p>你又干了四十年侦探。七十岁那年，你写了本回忆录，然后退休了。</p>
+                    <p>死的那天晚上雾很大。你坐在书房的摇椅上，喝着威士忌，看着窗外。</p>
+                    <p>这辈子见过太多烂事。但偶尔，偶尔也能做对一两件。</p>
+                    <p>这就够了。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 4,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(4)) {
+                gameState.completedWorlds.push(4);
+            }
+            gameState.currentWorld = 5;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界05-星际帝国崛起.html';
+        }
+    </script>
+</body>
+</html>

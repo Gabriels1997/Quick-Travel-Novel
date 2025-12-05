@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界02：末日生存游戏 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 末日废土主题 */
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --gold: #D4AF37;
+            --rust: #b7410e;
+            --rust-light: #d4652f;
+            --ash: #8b8b8b;
+            --brown: #5c4033;
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --text-dim: #707070;
+            --danger: #c0392b;
+            --warning: #d4a017;
+            /* 角色颜色 */
+            --elder-color: #7fb3d5;
+            --elder-bg: rgba(127, 179, 213, 0.1);
+            --elder-border: rgba(127, 179, 213, 0.4);
+            --captain-color: #aab7b8;
+            --captain-bg: rgba(170, 183, 184, 0.1);
+            --captain-border: rgba(170, 183, 184, 0.4);
+            --mother-color: #f5b7b1;
+            --mother-bg: rgba(245, 183, 177, 0.1);
+            --mother-border: rgba(245, 183, 177, 0.4);
+            --pregnant-color: #d7bde2;
+            --pregnant-bg: rgba(215, 189, 226, 0.1);
+            --pregnant-border: rgba(215, 189, 226, 0.4);
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif; 
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 8px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--gold);
+        }
+        .status-value.high { color: #27ae60; }
+        .status-value.mid { color: var(--gold); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .scene-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--rust) 0%, var(--warning) 50%, var(--rust) 100%);
+        }
+        .scene-title h1 {
+            font-size: 1.6em;
+            color: var(--rust-light);
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--brown);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.2;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--warning);
+            font-weight: 600;
+        }
+        .story-content .rust {
+            color: var(--rust-light);
+        }
+        .story-content .danger { color: var(--danger); }
+
+        /* 信息框 - 末日风格 */
+        .info-box {
+            background: rgba(183, 65, 14, 0.1);
+            border-left: 3px solid var(--rust);
+            padding: 16px 20px;
+            margin: 24px 0;
+            border-radius: 0 8px 8px 0;
+            color: var(--text-dim);
+            text-indent: 0;
+            font-size: 0.95em;
+            line-height: 1.8;
+        }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 24px 0;
+            padding: 16px 20px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 1.8;
+        }
+        
+        /* 李伯 - 蓝灰色 */
+        .dialogue-box.elder {
+            background: var(--elder-bg);
+            border-color: var(--elder-border);
+        }
+        .dialogue-box.elder .speaker { color: var(--elder-color); }
+        .dialogue-box.elder .content { color: #d4e6f1; }
+        
+        /* 队长 - 灰色 */
+        .dialogue-box.captain {
+            background: var(--captain-bg);
+            border-color: var(--captain-border);
+        }
+        .dialogue-box.captain .speaker { color: var(--captain-color); }
+        .dialogue-box.captain .content { color: #d5d8dc; }
+        
+        /* 母亲 - 粉色 */
+        .dialogue-box.mother {
+            background: var(--mother-bg);
+            border-color: var(--mother-border);
+        }
+        .dialogue-box.mother .speaker { color: var(--mother-color); }
+        .dialogue-box.mother .content { color: #fadbd8; }
+        
+        /* 孕妇 - 紫色 */
+        .dialogue-box.pregnant {
+            background: var(--pregnant-bg);
+            border-color: var(--pregnant-border);
+        }
+        .dialogue-box.pregnant .speaker { color: var(--pregnant-color); }
+        .dialogue-box.pregnant .content { color: #ebdef0; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #3d3d3d 0%, #2d2d2d 100%);
+            border: 2px solid var(--brown);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.6;
+        }
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--rust-light);
+            color: var(--rust-light);
+            box-shadow: 0 6px 20px rgba(183, 65, 14, 0.2);
+        }
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            background: linear-gradient(135deg, #3d3d3d 0%, #2d2d2d 100%);
+            border: 2px solid var(--brown);
+            border-radius: 8px;
+            color: var(--rust-light);
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--rust-light);
+            box-shadow: 0 6px 20px rgba(183, 65, 14, 0.2);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 2px solid var(--rust-light);
+            border-radius: 16px;
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--rust-light);
+            font-size: 1.6em;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.2;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 16px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 24px 0;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        .ending-panel .stability-change.positive { 
+            color: #27ae60;
+            background: rgba(39, 174, 96, 0.1);
+            border: 1px solid rgba(39, 174, 96, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--danger);
+            background: rgba(192, 57, 43, 0.1);
+            border: 1px solid rgba(192, 57, 43, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.4em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">02/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">场景</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：避难所 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界02：末日生存游戏</h1>
+                <div class="subtitle">Scene 1 · 避难所</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼睛。</p>
+                
+                <p>灰暗的天花板，斑驳的水泥墙，空气中弥漫着霉味和消毒水的气息。</p>
+                
+                <p>这是一个地下室改造的避难所。角落里堆着几箱罐头和矿泉水，墙上贴着手绘的逃生路线图，铁门上焊着三道加固的门闩。</p>
+                
+                <div class="info-box">
+                    丧尸病毒爆发 第30天<br>
+                    避难所位置：市郊废弃工厂地下室<br>
+                    幸存者人数：12人<br>
+                    剩余物资：约3天
+                </div>
+                
+                <p>你是这个避难所的<span class="highlight">物资管理员</span>。</p>
+                
+                <p>三天。只剩三天的物资了。</p>
+                
+                <p>必须出去搜寻补给，否则所有人都会饿死在这里。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>队长老周走过来，他曾是一名退伍军人，是避难所里最有经验的战斗人员。</p>
+                
+                <div class="dialogue-box captain">
+                    <div class="speaker">队长老周</div>
+                    <div class="content">【"情况你也清楚了。我们只有一辆面包车，油也不多，最多带五个人出去。"】</div>
+                </div>
+                
+                <p>他看了看角落里的人群——有老人，有孩子，有孕妇。</p>
+                
+                <div class="dialogue-box captain">
+                    <div class="speaker">队长老周</div>
+                    <div class="content">【"带谁走，你来决定。"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：众人的请求 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界02：末日生存游戏</h1>
+                <div class="subtitle">Scene 2 · 众人的请求</div>
+            </div>
+
+            <div class="story-content">
+                <p>消息传开后，避难所里炸开了锅。</p>
+                
+                <p>一个头发花白的老人慢慢走过来。他叫李伯，六十多岁，是避难所里年纪最大的人。</p>
+                
+                <div class="dialogue-box elder">
+                    <div class="speaker">李伯</div>
+                    <div class="content">【"小伙子，我年纪大了，腿脚也不利索。这个位置，让给年轻人吧。"】</div>
+                </div>
+                
+                <p>他的眼神平静，甚至带着一丝笑意。</p>
+                
+                <div class="dialogue-box elder">
+                    <div class="speaker">李伯</div>
+                    <div class="content">【"我这辈子什么风浪没见过？死在这里，也不算亏。"】</div>
+                </div>
+                
+                <p class="center">· · ·</p>
+                
+                <p>孕妇王芳挺着大肚子挤过来，眼眶通红。</p>
+                
+                <div class="dialogue-box pregnant">
+                    <div class="speaker">孕妇王芳</div>
+                    <div class="content">【"求求你......我肚子里还有一个孩子，他还没看过这个世界......他是无辜的......"】</div>
+                </div>
+                
+                <p>她的丈夫在病毒爆发第一天就被感染了。她一个人撑到现在。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>一个年轻的母亲拉着六岁的儿子跪在你面前。</p>
+                
+                <div class="dialogue-box mother">
+                    <div class="speaker">年轻母亲</div>
+                    <div class="content">【"我可以不走......但求你带上我的孩子......他才六岁......"】</div>
+                </div>
+                
+                <p>小男孩茫然地看着你，不明白发生了什么。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>队长老周站在一旁，冷静地分析：</p>
+                
+                <div class="dialogue-box captain">
+                    <div class="speaker">队长老周</div>
+                    <div class="content">【"外面全是丧尸。带老人孩子出去，万一遇到袭击，我们跑都跑不掉。必须优先带战斗力强的人，否则全军覆没。"】</div>
+                </div>
+                
+                <p>他说的有道理。但那些眼神......那些绝望的、恳求的眼神，让你无法直视。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：最后的商议 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界02：末日生存游戏</h1>
+                <div class="subtitle">Scene 3 · 最后的商议</div>
+            </div>
+
+            <div class="story-content">
+                <p>你把所有人召集到一起，开始清点人员。</p>
+                
+                <div class="info-box">
+                    避难所成员（12人）：<br>
+                    · 队长老周（45岁，退伍军人）<br>
+                    · 你（物资管理员）<br>
+                    · 李伯（65岁，腿脚不便）<br>
+                    · 孕妇王芳（28岁，怀孕7个月）<br>
+                    · 年轻母亲刘梅（32岁）+ 儿子小明（6岁）<br>
+                    · 大学生小张（22岁，会开车）<br>
+                    · 护士小李（26岁，有医疗技能）<br>
+                    · 中年男子老王（40岁，前厨师）<br>
+                    · 技工老赵（38岁，会修车）<br>
+                    · 女教师陈老师（35岁）<br>
+                    · 受伤的保安（50岁，腿部骨折）
+                </div>
+                
+                <p>十二个人，只能带五个。</p>
+                
+                <p>剩下的七个人，要在物资耗尽的避难所里等待......等待不知道能不能回来的救援。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>李伯拍了拍你的肩膀。</p>
+                
+                <div class="dialogue-box elder">
+                    <div class="speaker">李伯</div>
+                    <div class="content">【"年轻人，不管你做什么决定，都会有人怨你。"】</div>
+                </div>
+                
+                <p>他看着窗外灰蒙蒙的天空，声音平静：</p>
+                
+                <div class="dialogue-box elder">
+                    <div class="speaker">李伯</div>
+                    <div class="content">【"但记住——<span class="highlight">做选择的人，才是真正承担责任的人。</span>逃避选择，才是最大的懦弱。"】</div>
+                </div>
+                
+                <p>他的眼神深邃，仿佛能看穿你心中的挣扎。</p>
+                
+                <div class="dialogue-box elder">
+                    <div class="speaker">李伯</div>
+                    <div class="content">【"我很期待......看看你会怎么选。"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界02：末日生存游戏</h1>
+                <div class="subtitle">Scene 4 · 抉择时刻</div>
+            </div>
+
+            <div class="story-content">
+                <p>时间不多了。外面的丧尸会在夜幕降临后变得更加活跃，必须在天黑前出发。</p>
+                
+                <p>所有人都在看着你。</p>
+                
+                <p>老人的坦然，孕妇的泪水，母亲的绝望，队长的冷静——所有的目光汇聚在你身上，等待你的决定。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <div class="dialogue-box captain">
+                    <div class="speaker">队长老周</div>
+                    <div class="content">【"做决定吧。不管选什么，我都跟着你。"】</div>
+                </div>
+                
+                <p>李伯靠在墙边，目光平静地注视着你。</p>
+                
+                <p class="rust" style="text-align: center; font-size: 1.1em; margin: 32px 0;">这一刻，十二个人的命运，握在你手中。</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    提出分批转移计划——不管付出什么代价，谁都不放弃
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    按战斗力和实用性选人，带队长、司机、护士、技工和自己出发
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    独自开车离开，把位置全部留给其他人
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界02：末日生存游戏</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>理性的抉择</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择了最理性的方案。</p>
+                    <p>队长、司机、护士、技工，加上你——五个最有战斗力和实用技能的人，登上了面包车。</p>
+                    <p>出发前，李伯向你挥了挥手。</p>
+                    
+                    <div class="dialogue-box elder" style="margin: 16px 0;">
+                        <div class="speaker">李伯</div>
+                        <div class="content">【"去吧，孩子。这是正确的选择。"】</div>
+                    </div>
+                    
+                    <p>你们成功找到了物资，但返程时遭遇了大批丧尸。</p>
+                    <p>等你们冲破重围回到避难所，已经是三天后。</p>
+                    <p>李伯、孕妇、小男孩......七个人中，只有三个还活着。</p>
+                    <p>你用物资救活了幸存者，但那些死去的人，永远留在了那个地下室里。</p>
+                    <p>五年后，你在一次清剿行动中被感染。</p>
+                    <p>临终前，你依然在想：当时，是否有更好的选择？</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界02：末日生存游戏</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>独行者</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择独自离开。</p>
+                    <p>把车钥匙交给队长，让他带着其他人撤离。你一个人，背着一把砍刀，从侧门溜了出去。</p>
+                    
+                    <div class="dialogue-box elder" style="margin: 16px 0;">
+                        <div class="speaker">李伯</div>
+                        <div class="content">【"......你选择了逃避。"】</div>
+                    </div>
+                    
+                    <p>他的声音很轻，但你听得清清楚楚。</p>
+                    <p>你没有回头。</p>
+                    <p>三天后，你在一座废弃的超市里找到了食物和水。你活了下来。</p>
+                    <p>但每个夜晚，你都会梦到那些眼神——老人的坦然，孕妇的泪水，小男孩茫然的脸。</p>
+                    <p>你不知道他们后来怎么样了。你不敢去想。</p>
+                    <p>两年后，你在一次意外中被丧尸咬伤。</p>
+                    <p>感染蔓延的时候，你终于承认：你从来没有逃离过那个避难所。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界02：末日生存游戏</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>最后的守护者</h2>
+                
+                <div class="ending-desc">
+                    <p>你提出了一个疯狂的计划。</p>
+                    <p>先派战斗队清理出一条安全通道，然后分批转移所有人。</p>
+                    <p>队长说你疯了。但李伯站了出来。</p>
+                    
+                    <div class="dialogue-box elder" style="margin: 16px 0;">
+                        <div class="speaker">李伯</div>
+                        <div class="content">【"我支持他。这小子......有点意思。"】</div>
+                    </div>
+                    
+                    <p>第一批：老人、孩子、孕妇。你亲自护送，成功抵达安全区。</p>
+                    <p>第二批：伤员和女性。护士小李负责照顾，顺利撤离。</p>
+                    <p>第三批......</p>
+                    <p>大批丧尸涌来。有人必须留下断后。</p>
+                    
+                    <div class="dialogue-box elder" style="margin: 16px 0;">
+                        <div class="speaker">李伯</div>
+                        <div class="content">【"让我留下。"】</div>
+                    </div>
+                    
+                    <p>你摇了摇头，把他推上车。</p>
+                    <p>你跳上旁边的油罐车，发动引擎，朝丧尸群冲去。</p>
+                    <p class="rust" style="text-align: center; margin: 24px 0;">【"快走！"】</p>
+                    <p>火光冲天。</p>
+                    <p>你与数百丧尸同归于尽。</p>
+                    <p class="center">· · ·</p>
+                    <p>十年后，幸存者们在新城市中心立了一座雕像。</p>
+                    <p>雕像的底座上刻着你的名字，还有一行字：</p>
+                    <p class="highlight" style="text-align: center;">【谁都不放弃的人】</p>
+                    <p>李伯每年都会来这里，在雕像前站很久。</p>
+                    
+                    <div class="dialogue-box elder" style="margin: 16px 0;">
+                        <div class="speaker">李伯</div>
+                        <div class="content">【"谁都不放弃的人......这世上，还是有这样的傻子啊。"】</div>
+                    </div>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 2,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(2)) {
+                gameState.completedWorlds.push(2);
+            }
+            gameState.currentWorld = 3;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界03-他人即地狱.html';
+        }
+    </script>
+</body>
+</html>
+

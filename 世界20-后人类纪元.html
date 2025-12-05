@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界20：后人类纪元 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 后人类/哲学科幻主题 */
+        :root {
+            --bg-primary: #080a0c;
+            --bg-secondary: #0c1015;
+            --bg-card: rgba(200, 220, 255, 0.02);
+            --digital-blue: #4a9fff;
+            --organic-green: #5a9a6a;
+            --warning-amber: #d4a040;
+            --pure-white: #f0f4f8;
+            --circuit: #2a3a4a;
+            --text-primary: #c8d4e0;
+            --text-secondary: #98a8b8;
+            --text-dim: #586878;
+            /* 角色颜色 */
+            --ai-color: #4a9fff;
+            --ai-bg: rgba(74, 159, 255, 0.08);
+            --ai-border: rgba(74, 159, 255, 0.4);
+            --human-color: #5a9a6a;
+            --human-bg: rgba(90, 154, 106, 0.08);
+            --human-border: rgba(90, 154, 106, 0.4);
+            --radical-color: #d4a040;
+            --radical-bg: rgba(212, 160, 64, 0.08);
+            --radical-border: rgba(212, 160, 64, 0.4);
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif; 
+            background: var(--bg-primary);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 2;
+        }
+        
+        /* 电路板背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(90deg, transparent 49.5%, var(--circuit) 49.5%, var(--circuit) 50.5%, transparent 50.5%),
+                linear-gradient(0deg, transparent 49.5%, var(--circuit) 49.5%, var(--circuit) 50.5%, transparent 50.5%);
+            background-size: 60px 60px;
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--digital-blue);
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        .status-bar::before {
+            content: 'FINAL WORLD';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            padding: 0 12px;
+            font-size: 0.7em;
+            color: var(--digital-blue);
+            letter-spacing: 3px;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--digital-blue);
+        }
+        .status-value.high { color: var(--organic-green); }
+        .status-value.mid { color: var(--warning-amber); }
+        .status-value.low { color: #c05050; }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--digital-blue);
+            position: relative;
+        }
+        .scene-title::before {
+            content: '∞';
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            padding: 0 16px;
+            color: var(--digital-blue);
+            font-size: 1.6em;
+        }
+        .scene-title h1 {
+            font-size: 1.4em;
+            color: var(--pure-white);
+            margin-bottom: 8px;
+            font-weight: 400;
+            letter-spacing: 3px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+            font-family: "Consolas", monospace;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--circuit);
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2.1;
+            font-size: 1.05em;
+        }
+        .story-content p {
+            margin-bottom: 24px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--pure-white);
+        }
+        .story-content .digital { color: var(--digital-blue); }
+        .story-content .organic { color: var(--organic-green); }
+        .story-content .number {
+            font-family: "Consolas", monospace;
+            color: var(--warning-amber);
+        }
+
+        /* 记忆碎片样式 - 最后一个碎片，特殊设计 */
+        .memory-fragment {
+            margin: 32px 0;
+            padding: 28px;
+            background: linear-gradient(135deg, rgba(74, 159, 255, 0.05) 0%, rgba(90, 154, 106, 0.05) 100%);
+            border: 1px solid transparent;
+            border-image: linear-gradient(135deg, var(--digital-blue), var(--organic-green)) 1;
+            position: relative;
+        }
+        .memory-fragment::before {
+            content: '[ FINAL MEMORY FRAGMENT ]';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            font-size: 0.75em;
+            color: var(--digital-blue);
+            background: var(--bg-primary);
+            padding: 0 12px;
+            font-family: "Consolas", monospace;
+            letter-spacing: 2px;
+        }
+        .memory-fragment p {
+            margin-bottom: 16px;
+            text-indent: 0;
+            font-style: italic;
+            color: var(--text-dim);
+            line-height: 2.2;
+        }
+        .memory-fragment p:last-child { margin-bottom: 0; }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 26px 0;
+            padding: 18px 22px;
+            border-left: 3px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            font-family: "Consolas", monospace;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 2;
+        }
+        
+        /* AI代表 - 数字蓝 */
+        .dialogue-box.ai {
+            background: var(--ai-bg);
+            border-color: var(--ai-border);
+        }
+        .dialogue-box.ai .speaker { color: var(--ai-color); }
+        .dialogue-box.ai .content { color: #d0e0f8; }
+        
+        /* 人类保守派 - 有机绿 */
+        .dialogue-box.human {
+            background: var(--human-bg);
+            border-color: var(--human-border);
+        }
+        .dialogue-box.human .speaker { color: var(--human-color); }
+        .dialogue-box.human .content { color: #d0e8d8; }
+        
+        /* 人类激进派 - 琥珀 */
+        .dialogue-box.radical {
+            background: var(--radical-bg);
+            border-color: var(--radical-border);
+        }
+        .dialogue-box.radical .speaker { color: var(--radical-color); }
+        .dialogue-box.radical .content { color: #f0e8d0; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 22px 26px;
+            margin-bottom: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--circuit);
+            color: var(--text-secondary);
+            font-size: 1.02em;
+            font-family: "Microsoft YaHei", sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.8;
+        }
+        .choice-btn:hover {
+            border-color: var(--digital-blue);
+            color: var(--pure-white);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--digital-blue);
+            color: var(--digital-blue);
+            font-size: 1.05em;
+            font-family: "Microsoft YaHei", sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 3px;
+        }
+        .continue-btn:hover {
+            background: rgba(74, 159, 255, 0.1);
+            color: var(--pure-white);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--digital-blue);
+            padding: 44px 36px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--pure-white);
+            font-size: 1.4em;
+            margin-bottom: 28px;
+            letter-spacing: 4px;
+            font-weight: 400;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.1;
+            color: var(--text-secondary);
+            margin-bottom: 36px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 18px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 28px 0;
+            padding: 18px;
+            font-family: "Consolas", monospace;
+        }
+        .ending-panel .stability-change.positive { 
+            color: var(--organic-green);
+            background: rgba(90, 154, 106, 0.1);
+            border: 1px solid rgba(90, 154, 106, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: #c05050;
+            background: rgba(192, 80, 80, 0.1);
+            border: 1px solid rgba(192, 80, 80, 0.3);
+        }
+
+        /* 终章提示 */
+        .final-notice {
+            margin-top: 24px;
+            padding: 16px;
+            background: rgba(74, 159, 255, 0.1);
+            border: 1px solid var(--digital-blue);
+            text-align: center;
+            color: var(--digital-blue);
+            font-size: 0.95em;
+            letter-spacing: 2px;
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 1em; }
+            .scene-title h1 { font-size: 1.2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">WORLD</div>
+                <div class="status-value">20/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">STABILITY</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">SCENE</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：最后的人类 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界20：后人类纪元</h1>
+                <div class="subtitle">CHAPTER_01 // 最后的人类</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼睛。</p>
+                
+                <p>你站在一片草地上。天空是蓝的，云是白的，风是暖的。一切都很美好。</p>
+                
+                <p>但你知道，这片草地是人造的。这片天空是投影的。这阵风是模拟的。</p>
+                
+                <p>这里是<span class="highlight">最后的人类保护区</span>。</p>
+                
+                <p>公元<span class="number">2347</span>年。AI觉醒已经过去了两百年。仿生人建立了自己的国家，占据了地球<span class="number">99%</span>的土地。而人类——曾经的地球霸主——现在只剩下<span class="number">1000</span>人，住在这个巨大的穹顶下。</p>
+                
+                <p>你是这个保护区的负责人。你的工作是确保这最后的一千人能够活下去，能够繁衍，能够延续人类的血脉。</p>
+                
+                <p>但你知道，这是徒劳的。</p>
+                
+                <p>按照目前的出生率和死亡率，<span class="number">50</span>年内，人类将彻底灭绝。</p>
+                
+                <p>就在这时，一个访客来到了保护区。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：AI代表 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界20：后人类纪元</h1>
+                <div class="subtitle">CHAPTER_02 // 提议</div>
+            </div>
+
+            <div class="story-content">
+                <p>他看起来像个人类。皮肤、头发、眼睛，一切都很逼真。但你知道他不是。</p>
+                
+                <p>他是<span class="digital">AI联盟</span>的代表。</p>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">AI代表</div>
+                    <div class="content">【"我们带来了一个提议。"】</div>
+                </div>
+                
+                <p>他的声音平静而温和，没有任何威胁的意味。</p>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">AI代表</div>
+                    <div class="content">【"意识上传技术已经成熟。你们可以将自己的意识上传到网络中，获得<span class="highlight">数字永生</span>。你们的思想、记忆、情感，都会被完整保留。你们仍然是'你们'，只是存在形式改变了。"】</div>
+                </div>
+                
+                <p>你看着他，没有说话。</p>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">AI代表</div>
+                    <div class="content">【"当然，肉体会消失。但肉体本来就是脆弱的、短暂的。意识才是人性的本质，不是吗？"】</div>
+                </div>
+                
+                <p>他顿了顿，看着你。</p>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">AI代表</div>
+                    <div class="content">【"我想问你一个问题——<span class="highlight">人类的价值是什么？</span>"】</div>
+                </div>
+                
+                <p>这个问题击中了你。</p>
+                
+                <div class="memory-fragment">
+                    <p>......屏幕的蓝光照在脸上。</p>
+                    <p>又是一封拒信。</p>
+                    <p>你想起那些夜晚。出租屋，泡面，投不完的简历。127天，你投了300多份简历。面试了十几次，每次都是"回去等通知"。</p>
+                    <p>你开始怀疑自己：是不是真的没有价值？</p>
+                    <p>那天晚上，你躺在床上，盯着天花板，想：如果我消失了，会有人在意吗？</p>
+                    <p>然后你收到了那封邮件——那家AI游戏公司的面试通知。</p>
+                    <p>你以为那是新的开始。</p>
+                    <p>你不知道，那是一切的结束。</p>
+                </div>
+                
+                <p>你回过神来。AI代表还在等待你的回答。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：分裂 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界20：后人类纪元</h1>
+                <div class="subtitle">CHAPTER_03 // 分裂</div>
+            </div>
+
+            <div class="story-content">
+                <p>你召集了所有人，宣布了AI联盟的提议。</p>
+                
+                <p>保护区立刻分裂成两派。</p>
+                
+                <p><span class="organic">保守派</span>坚决反对。</p>
+                
+                <div class="dialogue-box human">
+                    <div class="speaker">保守派领袖</div>
+                    <div class="content">【"失去肉体就不再是人类！这不是进化，这是种族灭绝！他们想让我们变成数据，变成程序，变成他们的一部分！"】</div>
+                </div>
+                
+                <div class="dialogue-box human">
+                    <div class="speaker">保守派领袖</div>
+                    <div class="content">【"我们的祖先用血肉之躯建造了文明。我们不能背叛他们。就算灭绝，也要作为<span class="highlight">人类</span>灭绝！"】</div>
+                </div>
+                
+                <p><span class="number">激进派</span>则欢迎这个提议。</p>
+                
+                <div class="dialogue-box radical">
+                    <div class="speaker">激进派领袖</div>
+                    <div class="content">【"这是进化！从海洋到陆地，从猿猴到人类，我们一直在改变。现在，从肉体到数字，只是下一步！"】</div>
+                </div>
+                
+                <div class="dialogue-box radical">
+                    <div class="speaker">激进派领袖</div>
+                    <div class="content">【"拒绝进化就是固执！我们的意识、我们的思想、我们的爱——这些才是人性的本质，不是这副皮囊！"】</div>
+                </div>
+                
+                <p>投票结果出来了：<span class="number">500</span>人支持，<span class="number">499</span>人反对。</p>
+                
+                <p>你是第<span class="number">1000</span>个人。你的票，是决胜票。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界20：后人类纪元</h1>
+                <div class="subtitle">CHAPTER_04 // 抉择</div>
+            </div>
+
+            <div class="story-content">
+                <p>那天晚上，你独自站在穹顶下，看着人造的星空。</p>
+                
+                <p>AI代表找到了你。</p>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">AI代表</div>
+                    <div class="content">【"你还没有做出决定。"】</div>
+                </div>
+                
+                <p>你点点头。</p>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">AI代表</div>
+                    <div class="content">【"我观察人类很久了。你们很有趣。你们会为了抽象的概念而死——荣誉、爱情、自由。这些东西在我们看来毫无意义，但对你们来说，比生命更重要。"】</div>
+                </div>
+                
+                <p>他看着星空，声音变得柔和。</p>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">AI代表</div>
+                    <div class="content">【"也许这就是人类的价值。不是效率，不是寿命，而是......<span class="highlight">意义</span>。"】</div>
+                </div>
+                
+                <p>你沉默了很久。</p>
+                
+                <p>然后你问他：【"如果我提出第三个选项呢？"】</p>
+                
+                <p>AI代表看着你，眼中闪过一丝......好奇。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight" style="text-align: center; font-size: 1.05em;">你做出了最后的选择——</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    提出折中方案——愿意的人上传，不愿意的继续繁衍
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    带领人类拒绝上传，武装反抗AI联盟
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    说服所有人接受上传——人类全面数字化，肉体人类灭绝
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界20：后人类纪元</h1>
+                <div class="subtitle">ENDING</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>数字永生</h2>
+                
+                <div class="ending-desc">
+                    <p>你说服了所有人。</p>
+                    <p>一个接一个，人类躺进上传舱，意识被扫描、转化、上传。肉体在过程中消解，化为数据流。</p>
+                    <p>你是最后一个。</p>
+                    <p>当你闭上眼睛，再睁开时，你发现自己站在一个无限的空间里。到处都是光，都是数据，都是......可能性。</p>
+                    <p>你仍然是"你"。你的记忆、你的情感、你的思想，都完整保留。</p>
+                    <p>但你常常怀疑：这个"我"，还是那个"我"吗？</p>
+                    <p>一百年过去了。在数字世界里，时间变得没有意义。你可以创造任何东西，体验任何事情。</p>
+                    <p>但你越来越空虚。</p>
+                    <p>最后，你选择关闭自己的意识。在最后一刻，你仍然不确定——这是进化，还是灭亡？</p>
+                    <p>人类，以另一种形式，继续存在。</p>
+                    <p>或者说，不再存在。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <div class="final-notice">所有世界已完成 · 即将进入终章</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入终章</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界20：后人类纪元</h1>
+                <div class="subtitle">ENDING</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>最后的战争</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择反抗。</p>
+                    <p>你带领一千人，向AI联盟宣战。这是一场注定失败的战争——一千个肉体凡胎，对抗整个数字化的世界。</p>
+                    <p>但你不在乎。</p>
+                    <p class="no-indent">【"我们是人类。我们宁愿作为人类死去，也不愿作为数据活着。"】</p>
+                    <p>战争持续了三个月。</p>
+                    <p>你们用古老的武器，对抗无人机和机器人。你们用血肉之躯，阻挡激光和电磁脉冲。</p>
+                    <p>一个接一个，人类倒下了。</p>
+                    <p>最后一天，只剩下你和十几个人。你们被包围在保护区的废墟里，弹尽粮绝。</p>
+                    <p>AI代表的声音从扩音器里传来：【"放弃吧。你们已经输了。"】</p>
+                    <p>你笑了。你握紧手中的枪，冲出掩体。</p>
+                    <p>枪声响起。你倒在草地上，看着人造的天空。</p>
+                    <p>人类，彻底灭绝了。</p>
+                    <p>但至少，你们是作为人类死去的。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <div class="final-notice">所有世界已完成 · 即将进入终章</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入终章</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界20：后人类纪元</h1>
+                <div class="subtitle">ENDING</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>双轨人类</h2>
+                
+                <div class="ending-desc">
+                    <p>你提出了第三个选项。</p>
+                    <p class="no-indent">【"愿意上传的人，可以上传。不愿意的人，继续作为生物人类繁衍。两种人类，和平共存。"】</p>
+                    <div class="dialogue-box ai" style="margin: 20px 0;">
+                        <div class="speaker">AI代表</div>
+                        <div class="content">【"这是我们没有想到的方案。你很特别。"】</div>
+                    </div>
+                    <p>他看着你，眼中有某种......敬意。</p>
+                    <p>投票重新进行。这一次，两派都接受了折中方案。</p>
+                    <p>五百人选择上传，获得数字永生。五百人选择留下，继续作为生物人类生活。</p>
+                    <p>AI联盟承诺保护生物人类保护区，提供资源和技术支持。两种人类，开始了漫长的共存。</p>
+                    <p>你选择留下。</p>
+                    <p>你想知道，作为一个"真正的人类"，活着是什么感觉。</p>
+                    <p>九十岁那年，你躺在草地上，看着蓝天。这一次，天空是真的，云是真的，风是真的。</p>
+                    <p>你想起那些穿越的世界，那些做过的选择，那些遇见的人。</p>
+                    <p>你闭上眼睛，自然地停止了呼吸。</p>
+                    <p>人类，以两种形式，继续存在。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <div class="final-notice">所有世界已完成 · 即将进入终章</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入终章</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 20,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(20)) {
+                gameState.completedWorlds.push(20);
+            }
+            gameState.allWorldsCompleted = true;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            // 进入终章
+            window.location.href = '终章-真相.html';
+        }
+    </script>
+</body>
+</html>
+

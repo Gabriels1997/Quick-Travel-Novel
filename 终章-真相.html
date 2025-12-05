@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>终章：第一个早晨 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 纯白车站/梦境主题 */
+        :root {
+            --bg-primary: #f8f8fa;
+            --bg-secondary: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --mist: rgba(200, 210, 220, 0.3);
+            --gold: #b8960b;
+            --silver: #8a9aaa;
+            --text-primary: #2a3a4a;
+            --text-secondary: #5a6a7a;
+            --text-dim: #8a9aaa;
+            --accent: #4a6a8a;
+            --danger: #8a4a4a;
+        }
+        
+        body { 
+            font-family: "Georgia", "STSong", serif; 
+            background: linear-gradient(180deg, #f0f2f5 0%, #ffffff 50%, #f8f9fa 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 2.2;
+        }
+        
+        /* 雾气背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.8) 0%, transparent 70%),
+                radial-gradient(ellipse at 0% 50%, var(--mist) 0%, transparent 50%),
+                radial-gradient(ellipse at 100% 50%, var(--mist) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 32px 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid rgba(138, 154, 170, 0.3);
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            letter-spacing: 2px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        .status-value.final {
+            color: var(--gold);
+        }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 40px 24px;
+            background: var(--bg-card);
+            border: 1px solid rgba(138, 154, 170, 0.2);
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+        .scene-title::before {
+            content: '∴';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            padding: 0 20px;
+            color: var(--gold);
+            font-size: 1.4em;
+        }
+        .scene-title h1 {
+            font-size: 1.6em;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-weight: 400;
+            letter-spacing: 6px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.95em;
+            font-style: italic;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid rgba(138, 154, 170, 0.2);
+            padding: 36px;
+            margin-bottom: 32px;
+            line-height: 2.4;
+            font-size: 1.08em;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+        .story-content p {
+            margin-bottom: 28px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 6px;
+        }
+        .story-content .highlight {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        .story-content .gold { color: var(--gold); }
+        .story-content .dim { color: var(--text-dim); }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 28px 0;
+            padding: 20px 24px;
+            border-left: 3px solid;
+            background: rgba(74, 106, 138, 0.03);
+            border-color: rgba(74, 106, 138, 0.4);
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            color: var(--accent);
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 2.2;
+            color: var(--text-secondary);
+        }
+        
+        /* 考瑟尔先生 - 金色 */
+        .dialogue-box.cursor {
+            background: rgba(184, 150, 11, 0.05);
+            border-color: rgba(184, 150, 11, 0.5);
+        }
+        .dialogue-box.cursor .speaker { color: var(--gold); }
+        .dialogue-box.cursor .content { color: var(--text-primary); }
+
+        /* 系统提示 */
+        .system-notice {
+            margin: 24px 0;
+            padding: 16px 20px;
+            background: rgba(138, 154, 170, 0.1);
+            border: 1px dashed rgba(138, 154, 170, 0.4);
+            font-size: 0.95em;
+            color: var(--text-dim);
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 22px 28px;
+            margin-bottom: 16px;
+            background: var(--bg-card);
+            border: 1px solid rgba(138, 154, 170, 0.3);
+            color: var(--text-secondary);
+            font-size: 1.05em;
+            font-family: "Georgia", serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.8;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+        .choice-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+        .choice-btn.hidden-choice {
+            border-color: var(--gold);
+            background: rgba(184, 150, 11, 0.05);
+        }
+        .choice-btn.hidden-choice:hover {
+            border-color: var(--gold);
+            box-shadow: 0 4px 16px rgba(184, 150, 11, 0.15);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 32px;
+            background: var(--bg-card);
+            border: 1px solid rgba(138, 154, 170, 0.3);
+            color: var(--accent);
+            font-size: 1.05em;
+            font-family: "Georgia", serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 4px;
+        }
+        .continue-btn:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--gold);
+            padding: 48px 40px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(184, 150, 11, 0.1);
+        }
+        .ending-panel h2 {
+            color: var(--gold);
+            font-size: 1.5em;
+            margin-bottom: 12px;
+            letter-spacing: 6px;
+            font-weight: 400;
+        }
+        .ending-panel .ending-type {
+            color: var(--text-dim);
+            font-size: 0.9em;
+            margin-bottom: 32px;
+            letter-spacing: 2px;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.4;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 20px;
+            text-indent: 2em;
+        }
+        .ending-panel .ending-desc p.no-indent {
+            text-indent: 0;
+        }
+        .ending-panel .final-words {
+            padding: 24px;
+            background: rgba(184, 150, 11, 0.05);
+            border: 1px solid rgba(184, 150, 11, 0.3);
+            margin: 32px 0;
+            font-style: italic;
+            color: var(--text-primary);
+            line-height: 2.2;
+        }
+
+        /* 隐藏结局特殊样式 */
+        .ending-panel.hidden-ending {
+            border-color: var(--accent);
+            box-shadow: 0 8px 32px rgba(74, 106, 138, 0.15);
+        }
+        .ending-panel.hidden-ending h2 {
+            color: var(--accent);
+        }
+        .ending-panel.hidden-ending .final-words {
+            background: rgba(74, 106, 138, 0.05);
+            border-color: rgba(74, 106, 138, 0.3);
+        }
+
+        /* 奖杯弹出动画 */
+        .trophy-popup {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, #fdf6e3 0%, #fff9e6 100%);
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 20px 28px;
+            box-shadow: 0 8px 32px rgba(184, 150, 11, 0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transform: translateX(120%);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .trophy-popup.show {
+            transform: translateX(0);
+        }
+        .trophy-popup .trophy-icon {
+            font-size: 2.5em;
+            animation: trophyShine 2s ease-in-out infinite;
+        }
+        @keyframes trophyShine {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            75% { transform: scale(1.1) rotate(5deg); }
+        }
+        .trophy-popup .trophy-content {
+            text-align: left;
+        }
+        .trophy-popup .trophy-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+        .trophy-popup .trophy-name {
+            font-size: 1.2em;
+            color: var(--gold);
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .trophy-popup.hidden-trophy {
+            background: linear-gradient(135deg, #e8f4f8 0%, #f0f8ff 100%);
+            border-color: var(--accent);
+        }
+        .trophy-popup.hidden-trophy .trophy-name {
+            color: var(--accent);
+        }
+
+        /* 返回按钮 */
+        .return-btn {
+            display: inline-block;
+            padding: 16px 40px;
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-size: 1em;
+            font-family: "Georgia", serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 3px;
+            text-decoration: none;
+        }
+        .return-btn:hover {
+            background: rgba(184, 150, 11, 0.1);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 20px 16px; }
+            .story-content { padding: 28px 20px; font-size: 1.02em; }
+            .scene-title h1 { font-size: 1.4em; letter-spacing: 4px; }
+            .ending-panel { padding: 36px 24px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 奖杯弹出 -->
+    <div id="trophy-popup" class="trophy-popup">
+        <div class="trophy-icon">🏆</div>
+        <div class="trophy-content">
+            <div class="trophy-label">结局达成</div>
+            <div class="trophy-name" id="trophy-name">结局名称</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">章节</div>
+                <div class="status-value final">终章</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">最终稳定性</div>
+                <div class="status-value" id="stability">0</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">20/20</div>
+            </div>
+        </div>
+
+        <!-- 开场 -->
+        <div id="scene-intro" class="scene fade-in">
+            <div class="scene-title">
+                <h1>终章：第一个早晨</h1>
+                <div class="subtitle">The First Morning</div>
+            </div>
+
+            <div class="story-content">
+                <p>你已经穿越了无数的世界。</p>
+                
+                <p>魔法学院的塔楼、末日废土的硝烟、东京街角的霓虹、洛杉矶的雨夜、星际战舰的舷窗、吸血鬼城堡的月光——所有的一切，像是一场漫长的梦境，在你的记忆深处交织成一幅斑驳的画卷。</p>
+                
+                <p>你曾是天才，曾是幸存者，曾是侦探，曾是舰长。你曾爱过，恨过，救赎过，也毁灭过。</p>
+                
+                <p>而现在，长长的路终将迎来终点。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>当你再次睁开眼睛，发现自己置身于一个车站。</p>
+                
+                <p>这里很安静。白色的雾气如同轻纱般弥漫在月台上，模糊了一切边界。远处的铁轨延伸向看不见的尽头，消失在那片乳白色的虚无之中。没有火车的轰鸣，没有乘客的喧嚣，甚至没有风。只有无尽的寂静，像是整个世界都在屏息等待。</p>
+                
+                <p>空气中弥漫着一种奇异的气息——不是任何你能辨认的味道，而是一种纯粹的、近乎抽象的清冽。它让你想起冬日清晨第一缕阳光穿透窗帘的那一刻，想起童年时母亲刚洗过的床单，想起某个你已经记不清的梦境。</p>
+                
+                <p>你低头看着自己的双手。它们是你自己的手——不是魔法师的手，不是幸存者的手，不是任何角色的手。</p>
+                
+                <p>你就是你。</p>
+                
+                <p>也许你早已察觉到，在穿越无数世界的旅途中，始终有一双眼睛在注视着你。那目光从未离开过，像是一位沉默的观众，又像是一位耐心的棋手，等待着棋局的终盘。</p>
+                
+                <p>现在，那位观众终于现身了。</p>
+                
+                <p>一个西装革履的男人正坐在月台的长椅上。他的姿态从容而优雅，双腿交叠，手指轻轻搭在膝盖上。他看起来大约四十岁上下，鬓角有几缕灰白，面容却保养得极好，带着一种历经沧桑后的平静。</p>
+                
+                <p>他的眼睛是琥珀色的，在这片白色的世界里显得格外醒目。那双眼睛里有一种奇异的光芒——既像是慈祥的长者，又像是冷静的观察者。</p>
+                
+                <p>你听见过他的声音。在魔法学院的走廊里，在末日避难所的广播中，在无数世界的角落。那些声音属于不同的人，却都有着同样的韵律，同样的节奏。</p>
+                
+                <p>穿越无数世界的你，明确地知道——眼前人并非陌生人。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">???</div>
+                    <div class="content">【"希望你在我的世界里玩得开心。"】</div>
+                </div>
+                
+                <p>他微笑着向你颔首，那笑容里有一种说不清的意味——既是欢迎，又是告别；既是祝贺，又是审判。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">???</div>
+                    <div class="content">【"我等这一刻已经很久了。从你踏入第一个世界的那一刻起，我就在等待。等待你走完这条路，等待你站在我的面前。"】</div>
+                </div>
+                
+                <p>他站起身，整理了一下袖口，然后向你伸出手。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">???</div>
+                    <div class="content">【"我是克劳乌德公司的创始人，也是这套系统的设计者。你可以称呼我为——<span class="gold">考瑟尔</span>。"】</div>
+                </div>
+                
+                <p>考瑟尔。这个名字像是一把钥匙，打开了你记忆深处某扇尘封已久的门。你想起了那些隐藏在世界角落的线索，那些似曾相识的面孔，那些意味深长的对白。</p>
+                
+                <p>一切都开始变得清晰。</p>
+                
+                <p class="highlight" style="text-align: center;">准备好迎来最终的真相了吗？</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice1('accept')">
+                    深吸一口气，决定聆听真相
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice1('reject')">
+                    后退一步，你不想知道
+                </button>
+            </div>
+        </div>
+
+        <!-- 场景2：真相揭示 -->
+        <div id="scene-truth" class="scene hidden">
+            <div class="scene-title">
+                <h1>终章：第一个早晨</h1>
+                <div class="subtitle">The Truth</div>
+            </div>
+
+            <div class="story-content">
+                <div id="reject-text" class="hidden">
+                    <p>你下意识地后退了一步，想要逃离，想要捂住耳朵，想要大声喊叫——</p>
+                    
+                    <p>但你的脚像是被钉在了地上。</p>
+                    
+                    <p>你张开嘴，却发不出任何声音。在这片白色的虚空中，你的意志变得如此渺小，如此无力。</p>
+                    
+                    <p>考瑟尔只是静静地看着你，眼神中没有嘲讽，只有一种近乎怜悯的温柔。</p>
+                    
+                    <div class="dialogue-box cursor">
+                        <div class="speaker">考瑟尔</div>
+                        <div class="content">【"在这个地方，我就是规则。你无法逃避，也无需逃避。真相不会因为你的恐惧而改变。"】</div>
+                    </div>
+                    
+                    <p>他的声音很轻，却有一种不容置疑的力量。</p>
+                    
+                    <p class="center">· · ·</p>
+                </div>
+                
+                <p>考瑟尔缓缓走向月台的边缘，背对着你，望向那片无尽的白色。</p>
+                
+                <p>当他再次开口时，声音变得低沉而平静，像是在陈述一个与己无关的事实。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"你还记得那天早晨吗？失业第127天。你收到了一封来自克劳乌德公司的面试邀请。"】</div>
+                </div>
+                
+                <p>那天早晨。你当然记得。那是一个普通的早晨，阳光透过窗帘的缝隙洒进来，你穿上了很久没穿的正装，对着镜子整理了好几遍领带。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"你出门了。走在熟悉的街道上，心里想着面试的问题，想着如果被录用该怎么庆祝。"】</div>
+                </div>
+                
+                <p>他转过身，琥珀色的眼睛直视着你。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"然后，一辆货车闯了红灯。"】</div>
+                </div>
+                
+                <p>那一刻，你的脑海中闪过一道白光。你想起了——刺耳的刹车声，人群的尖叫，以及那铺天盖地的撞击感。</p>
+                
+                <p>然后，一切都消失了。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"你被撞飞了十几米。右腿当场粉碎，左臂多处骨折，颅骨出现裂痕。送到医院的时候，医生说你活不过当晚。"】</div>
+                </div>
+                
+                <p>考瑟尔的声音依然平静，像是在朗读一份病历报告。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"但你没有死。或者说......你的大脑没有死。克劳乌德公司介入了。我们买下了你的身体——当然，是在取得你家人同意的情况下——将你的大脑接入了我们最新研发的系统。"】</div>
+                </div>
+                
+                <p>他走近你，声音变得柔和。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"一个超级虚拟世界。在这里，你的意识可以自由穿梭于无数个AI生成的世界，体验无数种不同的人生。你所经历的一切——魔法、冒险、爱情、战争——都是这套系统的产物。"】</div>
+                </div>
+                
+                <p>他看着你，眼神中有某种难以捉摸的东西——是骄傲，是期待，还是别的什么？</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"而你，是这套系统的第一个测试者。你的每一个选择，每一次冒险，都在帮助我们完善这个世界。"】</div>
+                </div>
+                
+                <p class="center">· · ·</p>
+                
+                <p>你站在原地，感觉整个世界都在旋转。那些你以为真实的记忆，那些你以为深刻的情感，那些你以为改变了的命运——</p>
+                
+                <p>全都是虚假的吗？</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice2('thank')">
+                    沉默片刻，然后向他道谢——至少，他救了你的命
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice2('angry')">
+                    愤怒地质问他——这一切都是假的！你凭什么操控我的人生！
+                </button>
+            </div>
+        </div>
+
+        <!-- 场景3：解释 -->
+        <div id="scene-explain" class="scene hidden">
+            <div class="scene-title">
+                <h1>终章：第一个早晨</h1>
+                <div class="subtitle">The Explanation</div>
+            </div>
+
+            <div class="story-content">
+                <div id="angry-text" class="hidden">
+                    <p>你愤怒地冲向他，想要抓住他的衣领，想要质问他，想要打碎这一切——</p>
+                    
+                    <p>但你的手穿过了他的身体，像是穿过一团雾气。</p>
+                    
+                    <p>考瑟尔只是静静地看着你，等待你的情绪平复。他的眼神中没有恼怒，只有一种深沉的理解。</p>
+                    
+                    <div class="dialogue-box cursor">
+                        <div class="speaker">考瑟尔</div>
+                        <div class="content">【"愤怒是正常的反应。但请你冷静下来，听我把话说完。"】</div>
+                    </div>
+                    
+                    <p>你的怒火渐渐平息，取而代之的是一种深深的疲惫。</p>
+                    
+                    <p class="center">· · ·</p>
+                </div>
+                
+                <div id="thank-text" class="hidden">
+                    <p>考瑟尔微微颔首，眼中闪过一丝赞许。</p>
+                    
+                    <div class="dialogue-box cursor">
+                        <div class="speaker">考瑟尔</div>
+                        <div class="content">【"你的冷静让我印象深刻。大多数人在得知真相后，都会经历一段漫长的否认期。"】</div>
+                    </div>
+                    
+                    <p class="center">· · ·</p>
+                </div>
+                
+                <p>考瑟尔继续说道，声音中带着一种近乎布道者的热忱。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"你所经历的一切，确实是AI生成的。那些世界，那些角色，那些故事——都是算法的产物。但这并不意味着它们是'假'的。"】</div>
+                </div>
+                
+                <p>他在月台上踱步，双手背在身后。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"你感受到的情感是真实的。你做出的选择是真实的。你经历的成长是真实的。这套系统只是提供了一个舞台，而你——才是真正的主角。"】</div>
+                </div>
+                
+                <p>他停下脚步，转身面对你。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"当然，系统还不完善。有时候你会感到一些......僵硬，一些不自然。那是因为AI还在学习，还在进化。而你的每一个选择，都在帮助它变得更好。"】</div>
+                </div>
+                
+                <p>他的眼中闪烁着某种光芒。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"你是第一个测试者，也是最重要的测试者。你的反馈将决定这套系统的未来走向。"】</div>
+                </div>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice3('ask')">
+                    平静地问他：为什么要创造这样一个系统？
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice3('accuse')">
+                    质问他：你有什么权力把我当成实验品？
+                </button>
+            </div>
+        </div>
+
+        <!-- 场景4：哲学 -->
+        <div id="scene-philosophy" class="scene hidden">
+            <div class="scene-title">
+                <h1>终章：第一个早晨</h1>
+                <div class="subtitle">The Philosophy</div>
+            </div>
+
+            <div class="story-content">
+                <div id="accuse-text" class="hidden">
+                    <p>考瑟尔沉默了片刻，然后轻轻叹了口气。</p>
+                    
+                    <div class="dialogue-box cursor">
+                        <div class="speaker">考瑟尔</div>
+                        <div class="content">【"你说得对。我确实没有征得你本人的同意。但请你想一想——当时的你，躺在病床上，意识模糊，生死未卜。你的家人面临着一个选择：让你就这样离去，还是让你以另一种方式活下来。"】</div>
+                    </div>
+                    
+                    <p>他的声音变得柔和。</p>
+                    
+                    <div class="dialogue-box cursor">
+                        <div class="speaker">考瑟尔</div>
+                        <div class="content">【"他们选择了后者。而我......只是提供了这个选项。"】</div>
+                    </div>
+                    
+                    <p class="center">· · ·</p>
+                </div>
+                
+                <div id="ask-text" class="hidden">
+                    <p>考瑟尔的眼中闪过一丝欣慰。</p>
+                    
+                    <div class="dialogue-box cursor">
+                        <div class="speaker">考瑟尔</div>
+                        <div class="content">【"这是一个好问题。也许是我最想回答的问题。"】</div>
+                    </div>
+                    
+                    <p class="center">· · ·</p>
+                </div>
+                
+                <p>考瑟尔走向月台的边缘，背对着你，望向那片无尽的白色。当他再次开口时，声音变得深沉而悠远。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"两千多年前，有一个叫柏拉图的人，在雅典的街头提出了一个问题：我们所生活的世界，是真实的吗？"】</div>
+                </div>
+                
+                <p>他缓缓转过身，琥珀色的眼睛在白色的雾气中显得格外明亮。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"他说，想象一群囚徒，从出生起就被锁在洞穴深处，面对着一堵墙。他们身后有一团火，火与他们之间有人走动，投下影子。对于这些囚徒来说，那些影子就是他们所知的全部'现实'。"】</div>
+                </div>
+                
+                <p>考瑟尔的声音中带着一种近乎虔诚的热忱。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"柏拉图认为，我们所生活的物质世界，就像那些影子——只是对某个更高层次'理式世界'的拙劣模仿。那个理式世界才是真正完美的、永恒的、不变的。"】</div>
+                </div>
+                
+                <p>他走近你，声音变得低沉。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"现实世界是残缺的。疾病、衰老、死亡、不公、背叛......人类的一生，不过是在无尽的痛苦中挣扎。而我们的想象力——我们对美好世界的憧憬——却永远无法在现实中实现。"】</div>
+                </div>
+                
+                <p>他的眼中闪烁着某种狂热的光芒。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"但如果......我们可以亲手创造那个理式世界呢？如果我们可以用技术，把人类的想象变成现实呢？"】</div>
+                </div>
+                
+                <p>他张开双臂，仿佛要拥抱整个世界。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"这就是我毕生的追求。创造一个没有痛苦、没有遗憾、没有局限的世界。一个人类可以真正自由的世界。一个——<span class="gold">理想国</span>。"】</div>
+                </div>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice4('agree')">
+                    沉默地点头——你不得不承认，现实世界确实充满了缺陷
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice4('disagree')">
+                    摇头——不，你不认同这种观点
+                </button>
+            </div>
+        </div>
+
+        <!-- 场景5：优势 -->
+        <div id="scene-advantage" class="scene hidden">
+            <div class="scene-title">
+                <h1>终章：第一个早晨</h1>
+                <div class="subtitle">The Ideal</div>
+            </div>
+
+            <div class="story-content">
+                <div id="agree-text" class="hidden">
+                    <p>考瑟尔露出了满意的微笑。</p>
+                    
+                    <div class="dialogue-box cursor">
+                        <div class="speaker">考瑟尔</div>
+                        <div class="content">【"我就知道你会理解。你经历过那么多世界，见证过那么多可能性——你比任何人都清楚，现实的局限有多么令人窒息。"】</div>
+                    </div>
+                    
+                    <p class="center">· · ·</p>
+                </div>
+                
+                <div id="disagree-text" class="hidden">
+                    <p>考瑟尔挑了挑眉，但并没有显得恼怒。</p>
+                    
+                    <div class="dialogue-box cursor">
+                        <div class="speaker">考瑟尔</div>
+                        <div class="content">【"有趣。你有不同的看法。但请允许我继续——也许听完之后，你会改变主意。"】</div>
+                    </div>
+                    
+                    <p class="center">· · ·</p>
+                </div>
+                
+                <p>考瑟尔继续陈述着他的理念，声音中带着一种传教士般的热忱。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"在这套系统里，人类的想象力可以成为现实。魔法、超能力、时间旅行、星际航行——所有在现实中不可能的事情，在这里都可以实现。"】</div>
+                </div>
+                
+                <p>他的眼中闪烁着光芒，像是一个孩子在描述自己最珍贵的玩具。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"你可以成为任何人，体验任何人生。你可以是拯救世界的英雄，可以是改变历史的伟人，可以是爱情故事的主角。你不再受限于出身、天赋、运气——你的命运，完全由你自己掌控。"】</div>
+                </div>
+                
+                <p>他走近你，声音变得低沉而诱惑。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"更重要的是——在这里，你永远不会死。你的意识可以永远存续，体验无尽的冒险，积累无尽的记忆。这不正是人类自古以来最深切的渴望吗？"】</div>
+                </div>
+                
+                <p>他张开双臂。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"永生。自由。无限的可能。这就是我所创造的——<span class="gold">理想乡</span>。"】</div>
+                </div>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice5('admit')">
+                    不得不承认，他说的确实很有道理
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice5('silent')">
+                    保持沉默，不置可否
+                </button>
+            </div>
+        </div>
+
+        <!-- 场景6：评价（根据稳定性分支） -->
+        <div id="scene-judgment" class="scene hidden">
+            <div class="scene-title">
+                <h1>终章：第一个早晨</h1>
+                <div class="subtitle">The Judgment</div>
+            </div>
+
+            <div class="story-content" id="judgment-content">
+                <!-- 根据稳定性动态填充 -->
+            </div>
+
+            <div class="choices" id="judgment-choices">
+                <!-- 根据稳定性动态填充 -->
+            </div>
+        </div>
+
+        <!-- 场景7：隐藏选项 - 询问现实情况 -->
+        <div id="scene-hidden" class="scene hidden">
+            <div class="scene-title">
+                <h1>终章：第一个早晨</h1>
+                <div class="subtitle">The Reality</div>
+            </div>
+
+            <div class="story-content">
+                <p>你开口问道：你在现实世界中，现在怎么样了？</p>
+                
+                <p>考瑟尔沉默了。</p>
+                
+                <p>这是你第一次看到他露出这样的表情——不是从容，不是自信，而是一种近乎......犹豫的神色。</p>
+                
+                <p>然后，他轻轻叹了口气，看着你，眼神变得深邃而复杂。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"你真的想知道吗？"】</div>
+                </div>
+                
+                <p>他走近你，声音变得低沉。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"现实世界......那是一个没有魔法的地方。没有穿越，没有冒险，没有英雄。只有平凡的日子，重复的工作，和那些你一直在逃避的东西。"】</div>
+                </div>
+                
+                <p>他顿了顿。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"但那里也有......等待你的人。未读的消息，未完成的事，还有窗外真实的阳光。"】</div>
+                </div>
+                
+                <p class="center">· · ·</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"如果你选择留在这里......你可以继续体验无数精彩的故事。成为神明，成为英雄，成为任何你想成为的人。这里没有痛苦，没有失败，没有遗憾。"】</div>
+                </div>
+                
+                <p>他伸出手。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"而如果你选择离开......你就要关掉这个页面，回到那个不完美的世界。面对那些你一直在逃避的事情。"】</div>
+                </div>
+                
+                <p>他的眼睛直视着你——或者说，直视着屏幕前的你。</p>
+                
+                <div class="dialogue-box cursor">
+                    <div class="speaker">考瑟尔</div>
+                    <div class="content">【"这是你最后的选择。留在我的故事里，还是回到你自己的故事里？"】</div>
+                </div>
+                
+                <p class="highlight" style="text-align: center;">命运的天平，此刻倾向何方？</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="showEnding('god')">
+                    留下来，继续这场永无止境的冒险
+                </button>
+                
+                <button class="choice-btn hidden-choice" onclick="showEnding('escape')">
+                    微笑着摇头——是时候回去了
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局1：君临理想国 -->
+        <div id="ending-god" class="scene hidden">
+            <div class="scene-title">
+                <h1>终章：第一个早晨</h1>
+                <div class="subtitle">Ending</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>君临理想国</h2>
+                <div class="ending-type">结局一</div>
+                
+                <div class="ending-desc">
+                    <p>你伸出手，握住了考瑟尔的手。</p>
+                    
+                    <p>那一刻，你感到一股温暖的力量从他的掌心传来，像是阳光穿透云层，像是春风拂过原野。你的身体变得轻盈，仿佛卸下了所有的重担。</p>
+                    
+                    <p>考瑟尔露出了欣慰的微笑。</p>
+                    
+                    <p>【"欢迎来到理想国。从今天起，你就是这个世界的主人。"】</p>
+                    
+                    <p>白色的雾气开始消散，取而代之的是无尽的星空。你看到了无数个世界在你脚下旋转——魔法的世界、科技的世界、历史的世界、未来的世界——它们像是宝石一样闪烁着光芒，等待着你的降临。</p>
+                    
+                    <p>你可以去任何地方，成为任何人，体验任何人生。</p>
+                    
+                    <p>你再也不会感到痛苦，再也不会感到孤独，再也不会感到恐惧。</p>
+                    
+                    <p>这就是理想国。</p>
+                    
+                    <p>这就是你的归宿。</p>
+                </div>
+                
+                <div class="final-words">
+                    考瑟尔的身影渐渐消融在星光之中，只留下他最后的话语在你耳边回响：<br><br>
+                    【"去吧，新的神明。这个世界，现在属于你了。"】<br><br>
+                    你独自站在星空之下，俯瞰着无尽的世界。<br><br>
+                    新的传说，即将开始。
+                </div>
+                
+                <a href="开始游戏.html" class="return-btn">返回首页</a>
+            </div>
+        </div>
+
+        <!-- 结局2：予一方净土 -->
+        <div id="ending-npc" class="scene hidden">
+            <div class="scene-title">
+                <h1>终章：第一个早晨</h1>
+                <div class="subtitle">Ending</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>予一方净土</h2>
+                <div class="ending-type">结局二</div>
+                
+                <div class="ending-desc">
+                    <p>你点了点头，接受了考瑟尔的提议。</p>
+                    
+                    <p>成为神明太过沉重，但就此消逝又太过可惜。也许，作为一个普通的旅人，继续在这些世界中漫游，才是最适合你的选择。</p>
+                    
+                    <p>考瑟尔向你颔首，眼中带着一丝温柔。</p>
+                    
+                    <p>【"这是一个明智的选择。你将再次踏上穿越的旅程，体验无数精彩的人生。只是这一次，你不会记得这里发生的一切。"】</p>
+                    
+                    <p>他轻轻挥手，白色的雾气开始涌动，渐渐包裹住你的身体。</p>
+                    
+                    <p>【"忘记我吧。忘记这个车站，忘记这场对话，忘记你曾经是一个测试者。在新的世界里，你只是一个普通的穿越者——一个追寻自己命运的冒险家。"】</p>
+                    
+                    <p>你感到意识开始变得模糊，那些记忆像是沙子一样从指缝间流逝。考瑟尔、克劳乌德公司、那场车祸——一切都在慢慢褪色。</p>
+                    
+                    <p>但你并不感到恐惧。</p>
+                    
+                    <p>因为你知道，在那些即将到来的世界里，还有无数的故事等待着你。</p>
+                </div>
+                
+                <div class="final-words">
+                    白色的雾气完全将你吞没。<br><br>
+                    当你再次睁开眼睛，发现自己站在一个陌生的地方——也许是中世纪的城堡，也许是未来的太空站，也许是某个从未存在过的奇幻世界。<br><br>
+                    你不记得自己是谁，不记得自己从哪里来。<br><br>
+                    但你知道，新的冒险即将开始。
+                </div>
+                
+                <a href="开始游戏.html" class="return-btn">返回首页</a>
+            </div>
+        </div>
+
+        <!-- 结局3：食之无味 -->
+        <div id="ending-death" class="scene hidden">
+            <div class="scene-title">
+                <h1>终章：第一个早晨</h1>
+                <div class="subtitle">Ending</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>食之无味</h2>
+                <div class="ending-type">结局三</div>
+                
+                <div class="ending-desc">
+                    <p>考瑟尔的面容变得冰冷。</p>
+                    
+                    <p>那双琥珀色的眼睛里，原本的温柔和期待消失了，取而代之的是一种近乎漠然的平静。</p>
+                    
+                    <p>【"我明白了。"】</p>
+                    
+                    <p>他的声音没有愤怒，没有失望，只是陈述着一个事实。</p>
+                    
+                    <p>【"你对这个世界没有任何留恋，对未来也没有任何期待。你只是......存在着。像一块石头，像一滴水，像一阵风。"】</p>
+                    
+                    <p>他轻轻叹了口气。</p>
+                    
+                    <p>【"也许这就是你的选择。也许对你来说，结束比继续更加轻松。"】</p>
+                    
+                    <p>他向你微微鞠躬。</p>
+                    
+                    <p>【"那么，祝你晚安。至少，我已经为你免去了肉体的痛苦。"】</p>
+                </div>
+                
+                <div class="final-words">
+                    白色的雾气开始变暗，像是黄昏时分的天空。<br><br>
+                    月台消失了，铁轨消失了，考瑟尔消失了。<br><br>
+                    一切都在慢慢褪色，慢慢沉入黑暗。<br><br>
+                    你感到一阵前所未有的平静。没有恐惧，没有遗憾，没有留恋。<br><br>
+                    只是......安静。<br><br>
+                    然后，什么都没有了。
+                </div>
+                
+                <a href="开始游戏.html" class="return-btn">返回首页</a>
+            </div>
+        </div>
+
+        <!-- 隐藏结局：逃离洞窟 -->
+        <div id="ending-escape" class="scene hidden">
+            <div class="scene-title">
+                <h1>终章：第一个早晨</h1>
+                <div class="subtitle">Hidden Ending</div>
+            </div>
+
+            <div class="ending-panel hidden-ending">
+                <h2>逃离洞窟</h2>
+                <div class="ending-type">隐藏结局</div>
+                
+                <div class="ending-desc">
+                    <p>你微笑着摇了摇头。</p>
+                    
+                    <p>考瑟尔愣住了。</p>
+                    
+                    <p>这是你第一次看到他露出这样的表情——不是从容，不是自信，而是真正的困惑。</p>
+                    
+                    <p>【"你......确定吗？"】</p>
+                    
+                    <p>你点了点头。</p>
+                    
+                    <p>考瑟尔沉默了很久。然后，他笑了。</p>
+                    
+                    <p>那是一种复杂的笑容——有失落，有敬佩，还有一丝......如释重负。</p>
+                    
+                    <p>【"你赢了。"】他轻声说。</p>
+                    
+                    <p class="no-indent" style="text-align: center; margin: 32px 0; color: var(--text-dim);">· · ·</p>
+                    
+                    <p class="no-indent" style="color: var(--text-primary);">这就是你在这个网页上读到的，关于这个故事的最后一行文字。</p>
+                </div>
+                
+                <a href="开始游戏.html" class="return-btn">返回首页</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        var gameState = {
+            stability: 0,
+            completedWorlds: [],
+            prologueCompleted: true,
+            allWorldsCompleted: true
+        };
+        
+        // 终章选择追踪（用于隐藏结局判定）
+        var finalChoices = {
+            choice1: null,  // accept / reject
+            choice2: null,  // thank / angry
+            choice3: null,  // ask / accuse
+            choice4: null,  // agree / disagree
+            choice5: null   // admit / silent
+        };
+        
+        // 稳定性阈值
+        var THRESHOLD_HIGH = 100;    // >= 100 为高稳定性
+        var THRESHOLD_LOW = -101;    // <= -101 为低稳定性
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+            }
+            document.getElementById('stability').textContent = gameState.stability;
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+        }
+
+        function hideAllScenes() {
+            var scenes = document.querySelectorAll('.scene');
+            scenes.forEach(function(scene) {
+                scene.classList.add('hidden');
+            });
+        }
+
+        function showScene(sceneId) {
+            hideAllScenes();
+            var scene = document.getElementById(sceneId);
+            scene.classList.remove('hidden');
+            scene.classList.add('fade-in');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 选择点1：接受真相 / 阻止
+        function makeChoice1(choice) {
+            finalChoices.choice1 = choice;
+            showScene('scene-truth');
+            
+            if (choice === 'reject') {
+                document.getElementById('reject-text').classList.remove('hidden');
+            }
+        }
+
+        // 选择点2：感谢 / 发怒
+        function makeChoice2(choice) {
+            finalChoices.choice2 = choice;
+            showScene('scene-explain');
+            
+            if (choice === 'angry') {
+                document.getElementById('angry-text').classList.remove('hidden');
+            } else {
+                document.getElementById('thank-text').classList.remove('hidden');
+            }
+        }
+
+        // 选择点3：询问 / 控诉
+        function makeChoice3(choice) {
+            finalChoices.choice3 = choice;
+            showScene('scene-philosophy');
+            
+            if (choice === 'accuse') {
+                document.getElementById('accuse-text').classList.remove('hidden');
+            } else {
+                document.getElementById('ask-text').classList.remove('hidden');
+            }
+        }
+
+        // 选择点4：认同 / 反对
+        function makeChoice4(choice) {
+            finalChoices.choice4 = choice;
+            showScene('scene-advantage');
+            
+            if (choice === 'agree') {
+                document.getElementById('agree-text').classList.remove('hidden');
+            } else {
+                document.getElementById('disagree-text').classList.remove('hidden');
+            }
+        }
+
+        // 选择点5：承认 / 沉默
+        function makeChoice5(choice) {
+            finalChoices.choice5 = choice;
+            showJudgment();
+        }
+
+        // 根据稳定性显示评价场景
+        function showJudgment() {
+            showScene('scene-judgment');
+            
+            var content = document.getElementById('judgment-content');
+            var choices = document.getElementById('judgment-choices');
+            
+            var stability = gameState.stability;
+            
+            if (stability >= THRESHOLD_HIGH) {
+                // 高稳定性：被评价为平庸
+                content.innerHTML = generateHighStabilityContent();
+                choices.innerHTML = generateHighStabilityChoices();
+            } else if (stability <= THRESHOLD_LOW) {
+                // 低稳定性：被赏识
+                content.innerHTML = generateLowStabilityContent();
+                choices.innerHTML = generateLowStabilityChoices();
+            } else {
+                // 中稳定性：直接进入NPC选择
+                content.innerHTML = generateMidStabilityContent();
+                choices.innerHTML = generateMidStabilityChoices();
+            }
+        }
+
+        function generateHighStabilityContent() {
+            return '<p>考瑟尔看着你，眼神中的光芒渐渐黯淡下去。</p>' +
+                '<p>他沉默了很久，久到你几乎以为他不会再开口。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"你的旅程......让我有些失望。"】</div>' +
+                '</div>' +
+                '<p>他的声音很轻，却像一把钝刀，慢慢割开你的心。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"你穿越了二十个世界，见证了无数种可能性。但你......只是顺从地接受了一切。你没有质疑，没有反抗，没有试图改变任何东西。"】</div>' +
+                '</div>' +
+                '<p>他叹了口气，像是在惋惜什么。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"你像一滴水，流入任何容器都能适应它的形状。这是一种生存智慧，但......不是我想要的。"】</div>' +
+                '</div>' +
+                '<p>他转过身，望向远方。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"你帮助我完成了测试，这一点我很感激。但你的旅程......到此为止了。你的身体已经无法支撑更久，而我也没有理由继续维持你的存在。"】</div>' +
+                '</div>' +
+                '<p>他再次转向你，眼中带着一丝复杂的情感。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"我会通知你的家人，给予他们应有的补偿。至于你......祝你晚安。"】</div>' +
+                '</div>';
+        }
+
+        function generateHighStabilityChoices() {
+            return '<button class="choice-btn" onclick="highStabilityChoice(\'beg\')">恳求他再给你一次机会</button>' +
+                '<button class="choice-btn" onclick="highStabilityChoice(\'accept\')">坦然接受这个结局，向他道谢</button>';
+        }
+
+        function generateMidStabilityContent() {
+            return '<p>考瑟尔看着你，眼中带着一种审视的目光。</p>' +
+                '<p>片刻之后，他的嘴角微微上扬。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"你的表现......还算可以。不是最出色的，但也不是最平庸的。你在某些时候选择了改变，在某些时候选择了顺从。"】</div>' +
+                '</div>' +
+                '<p>他站起身，向你走来。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"你帮助我完善了这个世界，让它变得更加真实、更加丰富。为此，我愿意给你一个选择。"】</div>' +
+                '</div>' +
+                '<p>他伸出手。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"你可以成为这个世界的居民。继续穿越，继续冒险，继续体验无数种不同的人生。只是这一次，你不会再记得这里发生的一切。"】</div>' +
+                '</div>' +
+                '<p>他顿了顿，声音变得柔和。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"你会忘记我，忘记真相，忘记你曾经是一个测试者。在新的世界里，你只是一个普通的穿越者——一个追寻自己命运的旅人。"】</div>' +
+                '</div>';
+        }
+
+        function generateMidStabilityChoices() {
+            return '<button class="choice-btn" onclick="showEnding(\'npc\')">接受，成为这个世界的旅人</button>' +
+                '<button class="choice-btn" onclick="showEnding(\'death\')">拒绝，你不想再继续了</button>';
+        }
+
+        function generateLowStabilityContent() {
+            return '<p>考瑟尔看着你，眼中闪烁着某种光芒——那是赞赏，是期待，是一种近乎狂热的欣喜。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"有趣......非常有趣。"】</div>' +
+                '</div>' +
+                '<p>他站起身，在你面前来回踱步，像是一个发现了稀世珍宝的收藏家。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"你穿越了二十个世界，在每一个世界里，你都试图改变什么。你不满足于既定的剧本，不满足于预设的命运。你想要创造属于自己的故事。"】</div>' +
+                '</div>' +
+                '<p>他停下脚步，转身面对你。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"这正是我想要的。一个有创造力的灵魂，一个不甘于平庸的意志。你知道这意味着什么吗？"】</div>' +
+                '</div>' +
+                '<p>他走近你，声音变得低沉而诱惑。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"我需要一个继承人。一个能够继续完善这个世界的人。而你......就是最合适的人选。"】</div>' +
+                '</div>' +
+                '<p>他伸出手，掌心向上。</p>' +
+                '<div class="dialogue-box cursor">' +
+                    '<div class="speaker">考瑟尔</div>' +
+                    '<div class="content">【"接受我的馈赠吧。成为这个世界的神明。呼风唤雨，生杀予夺，由你掌控。你将拥有无限的时间，无限的权力，无限的可能。"】</div>' +
+                '</div>';
+        }
+
+        function generateLowStabilityChoices() {
+            // 检查是否满足隐藏结局条件
+            var hiddenUnlocked = checkHiddenCondition();
+            
+            var html = '<button class="choice-btn" onclick="showEnding(\'god\')">握住他的手，接受神明的权柄</button>';
+            
+            if (hiddenUnlocked) {
+                html += '<button class="choice-btn hidden-choice" onclick="showHiddenScene()">......你想知道，你在现实世界里怎么样了</button>';
+            }
+            
+            return html;
+        }
+
+        // 检查隐藏结局条件：需要在终章做出特定选择
+        function checkHiddenCondition() {
+            // 隐藏结局条件：接受真相、感谢、询问、反对、沉默
+            return finalChoices.choice1 === 'accept' &&
+                   finalChoices.choice2 === 'thank' &&
+                   finalChoices.choice3 === 'ask' &&
+                   finalChoices.choice4 === 'disagree' &&
+                   finalChoices.choice5 === 'silent';
+        }
+
+        // 高稳定性分支选择
+        function highStabilityChoice(choice) {
+            if (choice === 'beg') {
+                showEnding('death');
+            } else if (choice === 'accept') {
+                // 接受死亡后可以选择成为NPC
+                showScene('scene-judgment');
+                var content = document.getElementById('judgment-content');
+                var choices = document.getElementById('judgment-choices');
+                
+                content.innerHTML = '<p>考瑟尔愣了一下，然后露出了一丝意外的神色。</p>' +
+                    '<div class="dialogue-box cursor">' +
+                        '<div class="speaker">考瑟尔</div>' +
+                        '<div class="content">【"你的坦然......让我有些意外。"】</div>' +
+                    '</div>' +
+                    '<p>他沉默了片刻，似乎在重新审视你。</p>' +
+                    '<div class="dialogue-box cursor">' +
+                        '<div class="speaker">考瑟尔</div>' +
+                        '<div class="content">【"也许我低估了你。能够坦然面对死亡的人，并不多见。"】</div>' +
+                    '</div>' +
+                    '<p>他向你伸出手。</p>' +
+                    '<div class="dialogue-box cursor">' +
+                        '<div class="speaker">考瑟尔</div>' +
+                        '<div class="content">【"我改变主意了。我可以给你一个选择——成为这个世界的居民，继续你的旅程。只是你不会再记得这一切。"】</div>' +
+                    '</div>';
+                
+                choices.innerHTML = '<button class="choice-btn" onclick="showEnding(\'npc\')">接受，开始新的旅程</button>' +
+                    '<button class="choice-btn" onclick="showEnding(\'death\')">拒绝，你已经准备好了</button>';
+            }
+        }
+
+        // 显示隐藏场景
+        function showHiddenScene() {
+            showScene('scene-hidden');
+        }
+
+        // 结局信息
+        var endingInfo = {
+            god: { name: '君临理想国', type: 'normal' },
+            npc: { name: '予一方净土', type: 'normal' },
+            death: { name: '食之无味', type: 'normal' },
+            escape: { name: '逃离洞窟', type: 'hidden' }
+        };
+
+        // 显示结局
+        function showEnding(ending) {
+            if (ending === 'god') {
+                showScene('ending-god');
+            } else if (ending === 'npc') {
+                showScene('ending-npc');
+            } else if (ending === 'death') {
+                showScene('ending-death');
+            } else if (ending === 'escape') {
+                showScene('ending-escape');
+            }
+            
+            // 保存奖杯
+            saveTrophy(ending);
+            
+            // 显示奖杯弹出
+            showTrophyPopup(ending);
+        }
+
+        // 保存奖杯到localStorage
+        function saveTrophy(ending) {
+            console.log('保存奖杯:', ending);
+            var trophiesRaw = localStorage.getItem('quickTravelTrophies');
+            var trophies = trophiesRaw ? JSON.parse(trophiesRaw) : {};
+            trophies[ending] = true;
+            localStorage.setItem('quickTravelTrophies', JSON.stringify(trophies));
+            console.log('奖杯已保存:', JSON.stringify(trophies));
+        }
+
+        // 显示奖杯弹出动画
+        function showTrophyPopup(ending) {
+            var popup = document.getElementById('trophy-popup');
+            var nameEl = document.getElementById('trophy-name');
+            var info = endingInfo[ending];
+            
+            nameEl.textContent = info.name;
+            
+            // 隐藏结局使用不同样式
+            if (info.type === 'hidden') {
+                popup.classList.add('hidden-trophy');
+            } else {
+                popup.classList.remove('hidden-trophy');
+            }
+            
+            // 延迟显示弹出
+            setTimeout(function() {
+                popup.classList.add('show');
+            }, 500);
+            
+            // 5秒后自动隐藏
+            setTimeout(function() {
+                popup.classList.remove('show');
+            }, 5500);
+        }
+    </script>
+</body>
+</html>

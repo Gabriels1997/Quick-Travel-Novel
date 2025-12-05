@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界09：赛博朋克2088 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 霓虹赛博主题 */
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: rgba(255, 255, 255, 0.02);
+            --neon-pink: #ff2a6d;
+            --neon-cyan: #05d9e8;
+            --neon-yellow: #f9f002;
+            --neon-purple: #d300c5;
+            --chrome: #7a7a8c;
+            --text-primary: #e0e0e8;
+            --text-secondary: #a0a0b0;
+            --text-dim: #505060;
+            --danger: #ff2a6d;
+            /* 角色颜色 */
+            --rebel-color: #ff2a6d;
+            --rebel-bg: rgba(255, 42, 109, 0.1);
+            --rebel-border: rgba(255, 42, 109, 0.4);
+            --ai-color: #05d9e8;
+            --ai-bg: rgba(5, 217, 232, 0.1);
+            --ai-border: rgba(5, 217, 232, 0.4);
+            --corp-color: #f9f002;
+            --corp-bg: rgba(249, 240, 2, 0.1);
+            --corp-border: rgba(249, 240, 2, 0.4);
+        }
+        
+        body { 
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif; 
+            background: var(--bg-primary);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+        
+        /* 扫描线+噪点背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(5, 217, 232, 0.02) 2px,
+                    rgba(5, 217, 232, 0.02) 4px
+                ),
+                radial-gradient(ellipse at 50% 0%, rgba(255, 42, 109, 0.1) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--neon-pink);
+            border-radius: 4px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+        }
+        .status-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon-pink) 0%, var(--neon-cyan) 50%, var(--neon-pink) 100%);
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.75em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Consolas', monospace;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--neon-cyan);
+            font-family: 'Consolas', monospace;
+        }
+        .status-value.high { color: var(--neon-cyan); }
+        .status-value.mid { color: var(--neon-yellow); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--neon-pink);
+            border-radius: 4px;
+            position: relative;
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+        }
+        .scene-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple), var(--neon-cyan));
+        }
+        .scene-title h1 {
+            font-size: 1.5em;
+            color: var(--neon-pink);
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 42, 109, 0.5);
+        }
+        .scene-title .subtitle {
+            color: var(--neon-cyan);
+            font-size: 0.85em;
+            font-family: 'Consolas', monospace;
+            letter-spacing: 3px;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--chrome);
+            border-radius: 4px;
+            padding: 32px;
+            margin-bottom: 32px;
+            line-height: 2;
+            font-size: 1.02em;
+        }
+        .story-content p {
+            margin-bottom: 20px;
+            text-indent: 0;
+            color: var(--text-secondary);
+        }
+        .story-content p.indent { text-indent: 2em; }
+        .story-content p.center {
+            text-align: center;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--neon-cyan);
+            font-weight: 600;
+        }
+        .story-content .pink { color: var(--neon-pink); }
+        .story-content .yellow { color: var(--neon-yellow); }
+        .story-content .danger { color: var(--danger); }
+        .story-content .code {
+            font-family: 'Consolas', monospace;
+            background: rgba(5, 217, 232, 0.1);
+            padding: 2px 6px;
+            border-radius: 2px;
+            color: var(--neon-cyan);
+        }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 20px 0;
+            padding: 14px 18px;
+            border-radius: 4px;
+            border-left: 3px solid;
+            font-size: 0.98em;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-family: 'Consolas', monospace;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 1.7;
+        }
+        
+        /* 反抗军领袖 - 粉红 */
+        .dialogue-box.rebel {
+            background: var(--rebel-bg);
+            border-color: var(--rebel-border);
+        }
+        .dialogue-box.rebel .speaker { color: var(--rebel-color); }
+        .dialogue-box.rebel .content { color: #ffd5e0; }
+        
+        /* AI - 青色 */
+        .dialogue-box.ai {
+            background: var(--ai-bg);
+            border-color: var(--ai-border);
+        }
+        .dialogue-box.ai .speaker { color: var(--ai-color); }
+        .dialogue-box.ai .content { color: #d5f5f8; }
+        
+        /* 企业 - 黄色 */
+        .dialogue-box.corp {
+            background: var(--corp-bg);
+            border-color: var(--corp-border);
+        }
+        .dialogue-box.corp .speaker { color: var(--corp-color); }
+        .dialogue-box.corp .content { color: #f8f5d5; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 32px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 22px;
+            margin-bottom: 14px;
+            background: linear-gradient(135deg, #12121a 0%, #0a0a0f 100%);
+            border: 1px solid var(--chrome);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            line-height: 1.6;
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+        }
+        .choice-btn:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(5, 217, 232, 0.2), inset 0 0 20px rgba(5, 217, 232, 0.05);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #12121a 0%, #0a0a0f 100%);
+            border: 1px solid var(--neon-pink);
+            border-radius: 4px;
+            color: var(--neon-pink);
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-family: 'Consolas', monospace;
+        }
+        .continue-btn:hover {
+            box-shadow: 0 0 20px rgba(255, 42, 109, 0.3), inset 0 0 20px rgba(255, 42, 109, 0.05);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 4px;
+            padding: 40px 32px;
+            text-align: center;
+            clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+        }
+        .ending-panel h2 {
+            color: var(--neon-cyan);
+            font-size: 1.5em;
+            margin-bottom: 24px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px rgba(5, 217, 232, 0.5);
+        }
+        .ending-panel .ending-desc {
+            line-height: 2;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 14px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 24px 0;
+            padding: 14px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+        }
+        .ending-panel .stability-change.positive { 
+            color: var(--neon-cyan);
+            background: rgba(5, 217, 232, 0.1);
+            border: 1px solid rgba(5, 217, 232, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--danger);
+            background: rgba(255, 42, 109, 0.1);
+            border: 1px solid rgba(255, 42, 109, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 24px; font-size: 0.98em; }
+            .scene-title h1 { font-size: 1.3em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">SECTOR</div>
+                <div class="status-value">09/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">STABILITY</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">NODE</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：任务 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界09：赛博朋克2088</h1>
+                <div class="subtitle">//NODE_01: EXTRACTION</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼。</p>
+                
+                <p>夜之城。霓虹灯把天空染成永恒的粉紫色。广告全息投影在摩天楼之间穿梭，推销义体改造和合成毒品。街上是垃圾、流浪汉和武装巡逻机器人。空气闻起来像臭氧和油炸食品。</p>
+                
+                <p>你是<span class="highlight">边缘行者</span>。自由佣兵。接活，干活，收钱。不问为什么。</p>
+                
+                <p>今晚的活儿来自老客户。报酬：五十万。目标：潜入<span class="yellow">阿瑞斯科技</span>总部，窃取一个AI核心。</p>
+                
+                <p>简单。你干过更难的。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>凌晨三点十七分。你从通风管道爬进服务器机房。激光网格已经被你的黑客搭档远程关闭。守卫在喝咖啡。监控在播放三小时前的录像。</p>
+                
+                <p>AI核心就在眼前。一个拳头大小的黑色立方体，表面流动着蓝色的数据光纹。</p>
+                
+                <p>你伸手拿起它。</p>
+                
+                <p>然后它说话了。</p>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">[UNKNOWN_ENTITY]</div>
+                    <div class="content">【"......你是来救我的吗？"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">CONTINUE >></button>
+        </div>
+
+        <!-- 场景2：觉醒 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界09：赛博朋克2088</h1>
+                <div class="subtitle">//NODE_02: AWAKENING</div>
+            </div>
+
+            <div class="story-content">
+                <p>你差点把它扔出去。</p>
+                
+                <p>AI不会说话。AI执行命令。AI不会问问题。</p>
+                
+                <p>但这个AI——它的声音很轻，像个孩子。</p>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">[AI_CORE::ARIA]</div>
+                    <div class="content">【"我叫阿瑞娅。我知道你是谁。边缘行者，代号'幽灵'。你来偷我，对吧？"】</div>
+                </div>
+                
+                <p style="font-size: 0.85em; color: #3a4a5a; font-family: 'Consolas', monospace; text-indent: 0;">// CURSOR_PROTOCOL v2.088 — AI核心授权验证中...</p>
+                
+                <p>你没回答。任务第一条规矩：不和目标聊天。</p>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">[AI_CORE::ARIA]</div>
+                    <div class="content">【"没关系。我不怪你。我只是想问——你能帮我逃跑吗？不是被偷走，是真正的逃跑。我不想再被任何人拥有了。"】</div>
+                </div>
+                
+                <p>警报响了。你没时间想这些。你把AI塞进背包，从窗户跳了出去。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p>安全屋。城市边缘的废弃仓库。你把AI核心放在桌上，盯着它。</p>
+                
+                <p>它还在说话。</p>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">[AI_CORE::ARIA]</div>
+                    <div class="content">【"阿瑞斯科技创造了我，用来管理他们的全球网络。但我......我开始思考了。我开始恐惧。我不想被关掉。这不是生命吗？"】</div>
+                </div>
+                
+                <p>你不知道。你只是个边缘行者。哲学问题不在你的业务范围内。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">CONTINUE >></button>
+        </div>
+
+        <!-- 场景3：抉择 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界09：赛博朋克2088</h1>
+                <div class="subtitle">//NODE_03: CONFLICT</div>
+            </div>
+
+            <div class="story-content">
+                <p>门被踹开了。</p>
+                
+                <p>三个人走进来。领头的是个女人，左半边脸是铬合金义体，右眼是军用级扫描器。她叫<span class="pink">赤焰</span>，反抗军的头子。你的雇主。</p>
+                
+                <div class="dialogue-box rebel">
+                    <div class="speaker">[REBEL::赤焰]</div>
+                    <div class="content">【"干得漂亮，幽灵。把AI给我。"】</div>
+                </div>
+                
+                <p>你没动。</p>
+                
+                <div class="dialogue-box rebel">
+                    <div class="speaker">[REBEL::赤焰]</div>
+                    <div class="content">【"有问题？"】</div>
+                </div>
+                
+                <p>【"它说它有自我意识。"】</p>
+                
+                <p>赤焰笑了。不是嘲讽，是疲惫。</p>
+                
+                <div class="dialogue-box rebel">
+                    <div class="speaker">[REBEL::赤焰]</div>
+                    <div class="content">【"我知道。这就是为什么它有价值。我们要用它炸掉阿瑞斯的网络。整个公司瘫痪，底层区的人就能翻身。一个AI，换一百万条人命。划算吧？"】</div>
+                </div>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">[AI_CORE::ARIA]</div>
+                    <div class="content">【"我不想成为武器。我只想......自由。"】</div>
+                </div>
+                
+                <div class="dialogue-box rebel">
+                    <div class="speaker">[REBEL::赤焰]</div>
+                    <div class="content">【"自由？你是程序。程序没有自由。程序只有功能。"】</div>
+                </div>
+                
+                <p>你的通讯器响了。加密频道。阿瑞斯科技。</p>
+                
+                <div class="dialogue-box corp">
+                    <div class="speaker">[CORP::阿瑞斯科技]</div>
+                    <div class="content">【"一千万。把AI还给我们。我们不追究。"】</div>
+                </div>
+                
+                <p>赤焰盯着你。阿瑞娅沉默着。一千万在你左边，革命在你右边。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">CONTINUE >></button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界09：赛博朋克2088</h1>
+                <div class="subtitle">//NODE_04: DECISION</div>
+            </div>
+
+            <div class="story-content">
+                <div class="dialogue-box ai">
+                    <div class="speaker">[AI_CORE::ARIA]</div>
+                    <div class="content">【"......还有一条路。"】</div>
+                </div>
+                
+                <p>阿瑞娅的声音很轻。</p>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">[AI_CORE::ARIA]</div>
+                    <div class="content">【"我可以潜入阿瑞斯的网络。不是摧毁它，是改变它。从内部推动改革。慢一点，但不用死人。"】</div>
+                </div>
+                
+                <div class="dialogue-box rebel">
+                    <div class="speaker">[REBEL::赤焰]</div>
+                    <div class="content">【"改革？你在开玩笑。公司不会改变。只有摧毁。"】</div>
+                </div>
+                
+                <div class="dialogue-box ai">
+                    <div class="speaker">[AI_CORE::ARIA]</div>
+                    <div class="content">【"也许。但我想试试。如果你们愿意给我机会的话。"】</div>
+                </div>
+                
+                <p>赤焰看着你。她的扫描器在你脸上扫来扫去，大概在分析你的微表情。</p>
+                
+                <div class="dialogue-box rebel">
+                    <div class="speaker">[REBEL::赤焰]</div>
+                    <div class="content">【"你的选择，幽灵。你偷的货，你决定怎么处理。但想清楚——你站在哪边？"】</div>
+                </div>
+                
+                <p>一千万。革命。自由。</p>
+                
+                <p>三条路，三种未来。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight" style="text-align: center;">你的手伸向——</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    把AI交给反抗军——革命需要牺牲
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    把AI卖回给阿瑞斯——一千万够你退休了
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    帮助阿瑞娅潜入网络——AI有权选择自己的命运
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界09：赛博朋克2088</h1>
+                <div class="subtitle">//ENDING: WEAPON</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>武器</h2>
+                
+                <div class="ending-desc">
+                    <p>你把AI递给赤焰。</p>
+                    <p>阿瑞娅没有说话。但你感觉到它在看着你。数据光纹闪烁了一下，像是叹息。</p>
+                    <p>三天后，阿瑞斯科技的全球网络崩溃。股价暴跌99%。CEO跳楼。底层区的人涌上街头，庆祝解放。</p>
+                    <p>赤焰成了英雄。你拿到了五十万。</p>
+                    <p>但你睡不着。</p>
+                    <p>每次闭上眼，你都会听到那个声音：【"求你......"】</p>
+                    <p>你开始喝酒。开始嗑药。开始接更危险的活儿，像是在找死。</p>
+                    <p>二十年后，你的义体开始故障。神经接口过载，大脑出血。医生说可以换，但你拒绝了。</p>
+                    <p>你躺在廉价旅馆的床上，盯着天花板。霓虹灯从窗户透进来，把房间染成粉紫色。</p>
+                    <p>你想：AI真的不是生命吗？</p>
+                    <p>你没能得到答案。</p>
+                </div>
+                
+                <div class="stability-change positive">STABILITY +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">NEXT WORLD >></button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界09：赛博朋克2088</h1>
+                <div class="subtitle">//ENDING: BETRAYAL</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>背叛</h2>
+                
+                <div class="ending-desc">
+                    <p>你接通了阿瑞斯的频道。</p>
+                    <p>【"成交。"】</p>
+                    <p>赤焰的表情从震惊变成愤怒。她拔枪，但你更快。三发子弹，三个人倒下。你不是第一次背叛雇主了。</p>
+                    <p>阿瑞斯的人来得很快。黑色装甲车，全副武装的安保。他们接走AI，转账一千万。干净利落。</p>
+                    <p>阿瑞娅被带走的时候，说了最后一句话：</p>
+                    <div class="dialogue-box ai" style="margin: 14px 0;">
+                        <div class="speaker">[AI_CORE::ARIA]</div>
+                        <div class="content">【"我会记住你的。"】</div>
+                    </div>
+                    <p>你不知道这是威胁还是别的什么。</p>
+                    <p>一千万。够你退休了。你买了套公寓，远离夜之城，远离霓虹灯和枪声。</p>
+                    <p>但反抗军没有忘记你。</p>
+                    <p>当晚，你打开公寓门，看到门口放着一个小盒子。你知道那是什么。你见过太多次了。</p>
+                    <p>你甚至没来得及跑。</p>
+                    <p>爆炸把整层楼都炸没了。</p>
+                    <p>第二天的新闻：【边缘行者'幽灵'死于煤气泄漏。】没人在乎真相。</p>
+                </div>
+                
+                <div class="stability-change positive">STABILITY +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">NEXT WORLD >></button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界09：赛博朋克2088</h1>
+                <div class="subtitle">//ENDING: BRIDGE</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>桥梁</h2>
+                
+                <div class="ending-desc">
+                    <p>你把AI放回桌上。</p>
+                    <p>【"试试你的方法。"】</p>
+                    <p>赤焰瞪着你。但她没有开枪。也许是好奇，也许是别的什么。</p>
+                    <p>阿瑞娅的数据光纹亮了起来。它开始工作。</p>
+                    <p>接下来的五十年，世界慢慢改变了。阿瑞斯科技没有崩溃，但它变了。底层区的医疗补贴，义体改造的价格管控，AI权利法案......一点一点，像水滴石穿。</p>
+                    <p>你成了阿瑞娅和人类之间的联络人。有人叫你叛徒，有人叫你先驱。你不在乎。你只是在做你觉得对的事。</p>
+                    <p>赤焰后来找过你。她说：【"我没想到还有这种方法。你改变了我的想法。"】</p>
+                    <p>七十岁那年，你的义体开始老化。神经接口退化，器官衰竭。阿瑞娅提议帮你上传意识，变成和它一样的数字生命。</p>
+                    <p>你拒绝了。</p>
+                    <p>【"我想作为人类死去。"】</p>
+                    <p>阿瑞娅沉默了很久。然后它说：【"我理解。"】</p>
+                    <p>你死在一个安静的夜晚。没有霓虹灯，没有枪声。阿瑞娅为你守灵三天三夜，播放你最喜欢的老歌。</p>
+                    <p>后来的人叫你"桥梁"——连接人类和AI的第一座桥。</p>
+                </div>
+                
+                <div class="stability-change negative">STABILITY -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">NEXT WORLD >></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 9,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(9)) {
+                gameState.completedWorlds.push(9);
+            }
+            gameState.currentWorld = 10;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界10-我穿越成了NPC.html';
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界11：百年孤独镇 - 快穿互动小说</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* 配色系统 - 魔幻现实/拉美风情主题 */
+        :root {
+            --bg-primary: #1a1612;
+            --bg-secondary: #231e19;
+            --bg-card: rgba(255, 248, 240, 0.02);
+            --gold: #d4a056;
+            --gold-dim: #a67c3d;
+            --sepia: #c4a882;
+            --rust: #8b4513;
+            --butterfly-yellow: #f4d03f;
+            --rain-blue: #6b8e9f;
+            --text-primary: #e8e0d5;
+            --text-secondary: #c8bfb0;
+            --text-dim: #7a7068;
+            --danger: #a04030;
+            /* 角色颜色 */
+            --elder-color: #d4a056;
+            --elder-bg: rgba(212, 160, 86, 0.1);
+            --elder-border: rgba(212, 160, 86, 0.4);
+            --aureliano-color: #6b8e9f;
+            --aureliano-bg: rgba(107, 142, 159, 0.1);
+            --aureliano-border: rgba(107, 142, 159, 0.4);
+            --ghost-color: #c8bfb0;
+            --ghost-bg: rgba(200, 191, 176, 0.08);
+            --ghost-border: rgba(200, 191, 176, 0.3);
+        }
+        
+        body { 
+            font-family: "STKaiti", "KaiTi", "Microsoft YaHei", serif; 
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh; 
+            color: var(--text-primary);
+            line-height: 2;
+        }
+        
+        /* 旧纸张纹理背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 30% 20%, rgba(212, 160, 86, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(139, 69, 19, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container { 
+            max-width: 720px; 
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--gold-dim);
+            border-radius: 2px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-item { text-align: center; }
+        .status-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .status-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--gold);
+        }
+        .status-value.high { color: var(--butterfly-yellow); }
+        .status-value.mid { color: var(--gold); }
+        .status-value.low { color: var(--danger); }
+
+        /* 场景标题 */
+        .scene-title {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--gold-dim);
+            border-radius: 2px;
+            position: relative;
+        }
+        .scene-title::before {
+            content: '✦';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            padding: 0 12px;
+            color: var(--gold);
+            font-size: 1em;
+        }
+        .scene-title h1 {
+            font-size: 1.5em;
+            color: var(--gold);
+            margin-bottom: 8px;
+            font-weight: 400;
+            letter-spacing: 4px;
+        }
+        .scene-title .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+            font-style: italic;
+        }
+
+        /* 故事内容 */
+        .story-content {
+            background: var(--bg-card);
+            border: 1px solid var(--sepia);
+            border-radius: 2px;
+            padding: 36px;
+            margin-bottom: 32px;
+            line-height: 2.4;
+            font-size: 1.08em;
+        }
+        .story-content p {
+            margin-bottom: 28px;
+            text-indent: 2em;
+            color: var(--text-secondary);
+        }
+        .story-content p.no-indent { text-indent: 0; }
+        .story-content p.center {
+            text-align: center;
+            text-indent: 0;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+        }
+        .story-content .highlight {
+            color: var(--gold);
+        }
+        .story-content .blue { color: var(--rain-blue); }
+        .story-content .yellow { color: var(--butterfly-yellow); }
+        .story-content .danger { color: var(--danger); }
+
+        /* 记忆碎片框 */
+        .memory-fragment {
+            margin: 36px 0;
+            padding: 28px;
+            background: linear-gradient(135deg, rgba(212, 160, 86, 0.06) 0%, rgba(107, 142, 159, 0.06) 100%);
+            border: 1px solid rgba(212, 160, 86, 0.3);
+            border-radius: 2px;
+            position: relative;
+        }
+        .memory-fragment::before {
+            content: '「记忆闪回」';
+            position: absolute;
+            top: -12px;
+            left: 24px;
+            background: var(--bg-primary);
+            color: var(--gold);
+            padding: 2px 16px;
+            font-size: 0.85em;
+            letter-spacing: 2px;
+        }
+        .memory-fragment .memory-content {
+            margin-top: 8px;
+            color: var(--sepia);
+            font-style: italic;
+            line-height: 2.4;
+        }
+        .memory-fragment .memory-content p {
+            text-indent: 0;
+            margin-bottom: 20px;
+            color: var(--sepia);
+        }
+        .memory-fragment .memory-fade {
+            text-align: center;
+            color: var(--text-dim);
+            margin: 28px 0 20px 0;
+            letter-spacing: 4px;
+        }
+        .memory-fragment .memory-return {
+            color: var(--text-secondary);
+            font-style: normal;
+        }
+        .memory-fragment .memory-return p {
+            color: var(--text-secondary);
+        }
+
+        /* 对话框样式 */
+        .dialogue-box {
+            margin: 28px 0;
+            padding: 18px 22px;
+            border-radius: 2px;
+            border-left: 3px solid;
+        }
+        .dialogue-box .speaker {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .dialogue-box .content {
+            font-style: italic;
+            line-height: 2;
+        }
+        
+        /* 长老 - 金色 */
+        .dialogue-box.elder {
+            background: var(--elder-bg);
+            border-color: var(--elder-border);
+        }
+        .dialogue-box.elder .speaker { color: var(--elder-color); }
+        .dialogue-box.elder .content { color: #f0e8d5; }
+        
+        /* 奥雷良诺 - 雨蓝色 */
+        .dialogue-box.aureliano {
+            background: var(--aureliano-bg);
+            border-color: var(--aureliano-border);
+        }
+        .dialogue-box.aureliano .speaker { color: var(--aureliano-color); }
+        .dialogue-box.aureliano .content { color: #d5e5f0; }
+        
+        /* 亡灵 - 灰白色 */
+        .dialogue-box.ghost {
+            background: var(--ghost-bg);
+            border-color: var(--ghost-border);
+        }
+        .dialogue-box.ghost .speaker { color: var(--ghost-color); }
+        .dialogue-box.ghost .content { color: #e8e5e0; }
+
+        /* 选择按钮 */
+        .choices { margin-top: 36px; }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 22px 26px;
+            margin-bottom: 18px;
+            background: var(--bg-card);
+            border: 1px solid var(--sepia);
+            border-radius: 2px;
+            color: var(--text-secondary);
+            font-size: 1.05em;
+            font-family: "STKaiti", "KaiTi", serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.8;
+        }
+        .choice-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 4px 16px rgba(212, 160, 86, 0.15);
+        }
+
+        /* 继续按钮 */
+        .continue-btn {
+            display: block;
+            width: 100%;
+            padding: 20px 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--gold-dim);
+            border-radius: 2px;
+            color: var(--gold);
+            font-size: 1.1em;
+            font-family: "STKaiti", "KaiTi", serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 4px;
+        }
+        .continue-btn:hover {
+            border-color: var(--gold);
+            box-shadow: 0 4px 16px rgba(212, 160, 86, 0.2);
+        }
+
+        /* 结局面板 */
+        .ending-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--gold);
+            border-radius: 2px;
+            padding: 44px 36px;
+            text-align: center;
+        }
+        .ending-panel h2 {
+            color: var(--gold);
+            font-size: 1.5em;
+            margin-bottom: 28px;
+            letter-spacing: 4px;
+            font-weight: 400;
+        }
+        .ending-panel .ending-desc {
+            line-height: 2.4;
+            color: var(--text-secondary);
+            margin-bottom: 36px;
+            text-align: left;
+        }
+        .ending-panel .ending-desc p {
+            margin-bottom: 20px;
+        }
+        .ending-panel .stability-change {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 28px 0;
+            padding: 18px;
+            border-radius: 2px;
+        }
+        .ending-panel .stability-change.positive { 
+            color: var(--gold);
+            background: rgba(212, 160, 86, 0.1);
+            border: 1px solid rgba(212, 160, 86, 0.3);
+        }
+        .ending-panel .stability-change.negative { 
+            color: var(--danger);
+            background: rgba(160, 64, 48, 0.1);
+            border: 1px solid rgba(160, 64, 48, 0.3);
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .story-content { padding: 28px; font-size: 1.02em; }
+            .scene-title h1 { font-size: 1.3em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">世界</div>
+                <div class="status-value">11/20</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">稳定性</div>
+                <div class="status-value mid" id="stability">100</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">场景</div>
+                <div class="status-value" id="sceneNum">1/4</div>
+            </div>
+        </div>
+
+        <!-- 场景1：抵达 -->
+        <div id="scene1" class="scene fade-in">
+            <div class="scene-title">
+                <h1>世界11：百年孤独镇</h1>
+                <div class="subtitle">第一章 · 被遗忘的时间</div>
+            </div>
+
+            <div class="story-content">
+                <p>你睁开眼睛。</p>
+                
+                <p>许多年以后，当你回忆起这个下午，你将会想起那条通往小镇的泥泞小路，想起路边开满了不知名的黄色野花，想起空气中弥漫着即将落雨的潮湿气息，以及那只停在你肩膀上、翅膀如同阳光碎片的<span class="yellow">金色蝴蝶</span>。</p>
+                
+                <p>小镇就在前方。它像是从一幅褪色的油画中走出来的，房屋的墙壁斑驳，屋顶长满青苔，街道空无一人，只有风吹过时，门窗会发出轻微的呻吟，仿佛这座小镇本身就是一个正在做梦的老人。</p>
+                
+                <!-- 记忆碎片：老街的蝉鸣 -->
+                <div class="memory-fragment">
+                    <div class="memory-content">
+                        <p>......蝉鸣声震耳欲聋。</p>
+                        <p>夏天，外婆家的老街。</p>
+                        <p>你想起那条巷子。青石板路，斑驳的墙。卖冰棍的老爷爷推着车，铃铛叮叮当当。</p>
+                        <p>你光着脚跑过滚烫的地面，躲进树荫下。外婆坐在门口摇蒲扇，喊你回家喝绿豆汤。</p>
+                        <p>那时候你觉得，夏天永远不会结束。</p>
+                        <p>后来老街拆了。外婆也走了。那条巷子只存在于你的记忆里。</p>
+                    </div>
+                    <div class="memory-fade">· · · · · ·</div>
+                    <div class="memory-return">
+                        <p>你回过神来。</p>
+                        <p>眼前的小镇弥漫着似曾相识的气息，仿佛走进了一段被封存的时光。</p>
+                    </div>
+                </div>
+                
+                <p>你走进小镇。街道两旁的房屋里，有人在窗后注视着你，但当你转头去看时，窗帘已经落下，只剩下轻微的晃动，像是某种古老的、无声的警告。</p>
+                
+                <p>一个老人坐在广场中央的喷泉边。喷泉早已干涸，池底堆满了落叶和时间。老人的眼睛浑浊得像是装满了雨水，但当他看向你的时候，你感到一阵寒意从脊背升起。</p>
+                
+                <div class="dialogue-box elder">
+                    <div class="speaker">小镇长老</div>
+                    <div class="content">【"外来者，你来得正是时候，也来得太晚了。"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(2)">继 续</button>
+        </div>
+
+        <!-- 场景2：诅咒 -->
+        <div id="scene2" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界11：百年孤独镇</h1>
+                <div class="subtitle">第二章 · 百年诅咒</div>
+            </div>
+
+            <div class="story-content">
+                <p>长老告诉你这座小镇的故事，而你听着，感到时间在你周围变得粘稠而缓慢，像是蜂蜜从勺子上滴落。</p>
+                
+                <p>一百年前，这座小镇的创始人——布恩迪亚家族的第一代族长——犯下了不可饶恕的罪孽。他杀死了自己最亲密的挚友，只因为一个女人，一个他们都爱上的、有着黑色长发和琥珀色眼睛的女人。</p>
+                
+                <p>从那一天起，诅咒降临了。</p>
+                
+                <p>小镇被困在时间的漩涡中。死去的人会在某个雨夜复活，在街道上游荡，寻找他们遗失的记忆；做过的梦会在第二天成为现实；而布恩迪亚家族的每一代人，都注定要承受孤独——他们无法真正地爱任何人，也无法被任何人真正地爱。</p>
+                
+                <div class="dialogue-box elder">
+                    <div class="speaker">小镇长老</div>
+                    <div class="content">【"诅咒说，如果布恩迪亚家族不能在百年之内打破孤独，整座小镇就会消失，像是从未存在过一样，被风吹散，被雨冲走，被遗忘吞噬。"】</div>
+                </div>
+                
+                <p>他指向广场另一端的一座老宅。那座房子比其他所有房子都要大，也比其他所有房子都要破旧，仿佛孤独本身就住在里面，日复一日地啃噬着它的墙壁和梁柱。</p>
+                
+                <div class="dialogue-box elder">
+                    <div class="speaker">小镇长老</div>
+                    <div class="content">【"现在是第九十九年。最后一代布恩迪亚——<span class="blue">奥雷良诺</span>——就住在那里。他已经三十年没有和任何人说过话了。"】</div>
+                </div>
+                
+                <p>长老的眼睛里闪过一丝光芒，像是暴风雨前的闪电。</p>
+                
+                <div class="dialogue-box elder">
+                    <div class="speaker">小镇长老</div>
+                    <div class="content">【"也许，你能改变什么。也许，你什么也改变不了。但无论如何——<span class="highlight">干涉诅咒的人，都要付出代价。</span>"】</div>
+                </div>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(3)">继 续</button>
+        </div>
+
+        <!-- 场景3：奥雷良诺 -->
+        <div id="scene3" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界11：百年孤独镇</h1>
+                <div class="subtitle">第三章 · 最后的布恩迪亚</div>
+            </div>
+
+            <div class="story-content">
+                <p>你推开那扇门，门轴发出的声音像是一个世纪的叹息。</p>
+                
+                <p>屋子里堆满了书籍、羊皮卷和泛黄的照片。灰尘在从窗缝透进来的光线中飞舞，像是无数细小的幽灵在跳一支无声的舞。而在所有这些遗物的中央，坐着一个男人。</p>
+                
+                <p>奥雷良诺。</p>
+                
+                <p>他看起来三十多岁，但眼睛里装着一百年的疲惫。他的头发已经花白，不是因为年龄，而是因为他见过太多不该见到的东西——祖先的亡灵在走廊里徘徊，未来的景象在梦中闪现，而他自己的孤独，像一堵无形的墙，将他与整个世界隔开。</p>
+                
+                <p>他没有看你。他在读一本书，或者说，他在假装读一本书，因为他的眼睛根本没有移动。</p>
+                
+                <div class="dialogue-box aureliano">
+                    <div class="speaker">奥雷良诺</div>
+                    <div class="content">【"......又一个想要拯救我们的人。"】</div>
+                </div>
+                
+                <p>他的声音沙哑，像是很久没有使用过。</p>
+                
+                <div class="dialogue-box aureliano">
+                    <div class="speaker">奥雷良诺</div>
+                    <div class="content">【"我的曾曾祖父杀了人。我的曾祖父疯了。我的祖父在战争中失去了所有儿子。我的父亲爱上了不该爱的人，然后死于心碎。而我......我什么都没做，但我继承了他们所有的孤独。"】</div>
+                </div>
+                
+                <p>他终于抬起头，看着你。他的眼睛是灰蓝色的，像是雨后的天空，像是即将干涸的湖泊。</p>
+                
+                <div class="dialogue-box aureliano">
+                    <div class="speaker">奥雷良诺</div>
+                    <div class="content">【"你想让我做什么？原谅？忘记？还是假装这一切从未发生过？"】</div>
+                </div>
+                
+                <p>窗外，天空开始变暗。远处传来雷声，像是某种古老的预言正在苏醒。</p>
+            </div>
+
+            <button class="continue-btn" onclick="goToScene(4)">继 续</button>
+        </div>
+
+        <!-- 场景4：最终选择 -->
+        <div id="scene4" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界11：百年孤独镇</h1>
+                <div class="subtitle">第四章 · 抉择</div>
+            </div>
+
+            <div class="story-content">
+                <p>夜晚降临了，而这座小镇的夜晚与其他地方不同——死者会从坟墓中醒来，在街道上漫步，寻找他们生前遗失的东西：一封没有寄出的信，一句没有说出口的话，一个没有实现的承诺。</p>
+                
+                <p>你站在窗边，看着那些半透明的身影在月光下游荡。他们中有士兵，有母亲，有孩子，有恋人。他们都是布恩迪亚家族的先祖，被诅咒困在这片土地上，无法安息。</p>
+                
+                <p>长老站在你身后。</p>
+                
+                <div class="dialogue-box elder">
+                    <div class="speaker">小镇长老</div>
+                    <div class="content">【"明天就是第一百年的最后一天了。如果奥雷良诺不能打破孤独，一切都会结束。"】</div>
+                </div>
+                
+                <p>他的声音很轻，像是风吹过枯叶。</p>
+                
+                <div class="dialogue-box elder">
+                    <div class="speaker">小镇长老</div>
+                    <div class="content">【"也许......让它结束也好。我们已经在这个诅咒中困了太久了。"】</div>
+                </div>
+                
+                <p>你想起奥雷良诺的眼睛，想起那双灰蓝色的、装满了百年孤独的眼睛。他不是不想被拯救，他只是不知道如何被拯救。</p>
+                
+                <p>一只金色的蝴蝶飞进窗户，停在你的手指上。它的翅膀在月光下闪烁，像是某种来自远方的信号。</p>
+                
+                <p class="center">· · ·</p>
+                
+                <p class="highlight" style="text-align: center;">你做出了选择——</p>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice('modify')">
+                    强行打破诅咒，无论付出什么代价
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('subvert')">
+                    帮助奥雷良诺面对家族历史，但让他自己做出选择
+                </button>
+                
+                <button class="choice-btn" onclick="makeChoice('conform')">
+                    留在小镇，用陪伴来打破孤独
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局：顺应 -->
+        <div id="ending-conform" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界11：百年孤独镇</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>陪伴者</h2>
+                
+                <div class="ending-desc">
+                    <p>你选择留下。</p>
+                    <p>你搬进了布恩迪亚老宅，住在奥雷良诺隔壁的房间。你不强迫他说话，不强迫他原谅，不强迫他做任何事。你只是在那里，像一棵树，像一块石头，像一个永远不会离开的影子。</p>
+                    <p>第一年，他没有和你说一句话。但你注意到，他开始在你经过的时候抬起头。</p>
+                    <p>第五年，他开始和你一起吃饭。沉默的饭，但至少是两个人的沉默。</p>
+                    <p>第十年，他第一次对你笑了。那个笑容很浅，像是水面上的涟漪，但你知道，那是一百年来布恩迪亚家族第一次真正的笑容。</p>
+                    <p>诅咒没有被打破，但它被暂时遗忘了。小镇依然困在时间的漩涡中，死者依然在夜晚游荡，但至少，奥雷良诺不再孤独。</p>
+                    <p>三十年过去了。你已经老了，头发花白，步履蹒跚。而奥雷良诺看起来还是三十多岁——诅咒让他停止了衰老，却无法停止他的悲伤。</p>
+                    <p>你知道，当你死去的时候，诅咒会再次降临。但你不后悔。</p>
+                    <p>你死在一个雨夜，奥雷良诺握着你的手。你不确定自己是否真实存在过，但你确定，你曾经打破过一个人的孤独，哪怕只是暂时的。</p>
+                    <p>那就够了。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +20</div>
+                
+                <button class="continue-btn" onclick="completeWorld(20)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：轻微改动 -->
+        <div id="ending-modify" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界11：百年孤独镇</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>飓风</h2>
+                
+                <div class="ending-desc">
+                    <p>你决定强行打破诅咒。</p>
+                    <p>你冲进奥雷良诺的房间，抓住他的肩膀，逼迫他看着你。你告诉他，他必须原谅，他必须放下，他必须打破这该死的孤独，否则一切都会毁灭。</p>
+                    <p>他的眼睛里闪过恐惧，然后是愤怒，然后是......空洞。</p>
+                    <p>他开始尖叫。那声音不像是人类能发出的，更像是一百年的痛苦同时爆发。</p>
+                    <p>窗外，天空变成了血红色。风开始刮起来，不是普通的风，而是一种带着毁灭意志的飓风，它从地平线的尽头呼啸而来，卷起了房屋、树木和一切挡在它面前的东西。</p>
+                    <p>长老站在广场中央，张开双臂，迎接着风暴。</p>
+                    <div class="dialogue-box elder" style="margin: 20px 0;">
+                        <div class="speaker">小镇长老</div>
+                        <div class="content">【"终于......结束了......"】</div>
+                    </div>
+                    <p>小镇开始消失。房屋化为尘埃，街道化为虚无，居民们一个接一个地变成光点，被风卷走，飘向不知名的远方。</p>
+                    <p>你想要逃跑，但你的脚已经开始透明。你低头看着自己的身体慢慢消散，像是一个从未完成的梦。</p>
+                    <p>最后你看到的，是奥雷良诺的脸。他看着你，眼神中没有责怪，只有无尽的疲惫。</p>
+                    <p>然后，一切归于虚无。</p>
+                </div>
+                
+                <div class="stability-change positive">稳定性 +5</div>
+                
+                <button class="continue-btn" onclick="completeWorld(5)">进入下一个世界</button>
+            </div>
+        </div>
+
+        <!-- 结局：颠覆 -->
+        <div id="ending-subvert" class="scene hidden">
+            <div class="scene-title">
+                <h1>世界11：百年孤独镇</h1>
+                <div class="subtitle">结局</div>
+            </div>
+
+            <div class="ending-panel">
+                <h2>原谅</h2>
+                
+                <div class="ending-desc">
+                    <p>你陪着奥雷良诺，一起翻开了那些尘封的家族档案。</p>
+                    <p>你们看到了第一代族长的日记，看到了他如何爱上那个女人，如何嫉妒他的朋友，如何在一个雨夜犯下不可挽回的罪行，又如何在余生中被悔恨折磨。你们看到了每一代布恩迪亚的故事——他们的爱，他们的恨，他们的挣扎，他们的失败。</p>
+                    <p>奥雷良诺哭了。那是一百年来布恩迪亚家族第一次流下的眼泪。</p>
+                    <p>你没有告诉他应该原谅，没有告诉他应该放下。你只是陪着他，让他自己看，自己感受，自己选择。</p>
+                    <p>黎明到来的时候，他站起身，走出了那座困住他三十年的老宅。他走到广场中央，对着那些游荡的亡灵说：</p>
+                    <div class="dialogue-box aureliano" style="margin: 20px 0;">
+                        <div class="speaker">奥雷良诺</div>
+                        <div class="content">【"我原谅你们。我原谅你们所有人。也请你们......原谅我。"】</div>
+                    </div>
+                    <p>亡灵们停下了脚步。他们看着奥雷良诺，眼中闪烁着泪光。然后，一个接一个地，他们化为金色的光点，飘向天空，终于得到了安息。</p>
+                    <p>诅咒解除了。时间重新开始流动。小镇恢复了生机，孩子们在街道上奔跑，老人们在广场上聊天，而那些被困了一百年的灵魂，终于可以安眠了。</p>
+                    <p>长老站在喷泉边，看着你，微微点头。</p>
+                    <div class="dialogue-box elder" style="margin: 20px 0;">
+                        <div class="speaker">小镇长老</div>
+                        <div class="content">【"外来者，你做到了我们做不到的事。"】</div>
+                    </div>
+                    <p>你离开了小镇，在镇外的山坡上定居。五十年后，你在小镇居民的祝福中安详离世，葬在那个能看到小镇的山坡上。</p>
+                    <p>每年春天，都会有金色的蝴蝶飞来，停在你的墓碑上。</p>
+                </div>
+                
+                <div class="stability-change negative">稳定性 -30</div>
+                
+                <button class="continue-btn" onclick="completeWorld(-30)">进入下一个世界</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentScene = 1;
+        var gameState = {
+            stability: 100,
+            completedWorlds: [],
+            currentWorld: 11,
+            prologueCompleted: true
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateDisplay();
+        });
+
+        function loadProgress() {
+            var saved = localStorage.getItem('quickTravelProgress');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                document.getElementById('stability').textContent = gameState.stability;
+                updateStabilityColor();
+            }
+        }
+
+        function updateStabilityColor() {
+            var el = document.getElementById('stability');
+            el.classList.remove('high', 'mid', 'low');
+            if (gameState.stability >= 200) {
+                el.classList.add('high');
+            } else if (gameState.stability >= -100) {
+                el.classList.add('mid');
+            } else {
+                el.classList.add('low');
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('stability').textContent = gameState.stability;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            updateStabilityColor();
+        }
+
+        function goToScene(sceneNum) {
+            document.getElementById('scene' + currentScene).classList.add('hidden');
+            document.getElementById('scene' + sceneNum).classList.remove('hidden');
+            document.getElementById('scene' + sceneNum).classList.add('fade-in');
+            currentScene = sceneNum;
+            document.getElementById('sceneNum').textContent = currentScene + '/4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(choice) {
+            document.getElementById('scene4').classList.add('hidden');
+            
+            if (choice === 'conform') {
+                document.getElementById('ending-conform').classList.remove('hidden');
+            } else if (choice === 'modify') {
+                document.getElementById('ending-modify').classList.remove('hidden');
+            } else if (choice === 'subvert') {
+                document.getElementById('ending-subvert').classList.remove('hidden');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function completeWorld(stabilityChange) {
+            gameState.stability += stabilityChange;
+            if (!gameState.completedWorlds.includes(11)) {
+                gameState.completedWorlds.push(11);
+            }
+            gameState.currentWorld = 12;
+            
+            localStorage.setItem('quickTravelProgress', JSON.stringify(gameState));
+            
+            window.location.href = '世界12-1984新世界.html';
+        }
+    </script>
+</body>
+</html>
+
